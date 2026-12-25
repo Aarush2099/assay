@@ -1,0 +1,44 @@
+{
+  "brand": "TrustReceipt Buyer Organizer",
+  "name": "trustreceipt_buyer",
+  "version": "1.0.0",
+  "networks": [
+    {
+      "name": "trustreceipt_buyer",
+      "front_man": "organizer_front_man",
+      "hocon": "./trustreceipt_buyer.network.json",
+      "description": "Coordinates catering quote requests across vendor peers and verifies quotes deterministically.",
+      "tags": ["agentified-website", "trustreceipt"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:4101",
+    "http://localhost:4102"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only vendor-a and vendor-b after visitor consent."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "verify_vendor_quote",
+      "accept_verified_offer"
+    ]
+  }
+}

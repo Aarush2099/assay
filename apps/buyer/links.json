@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "trustreceipt_buyer": {
+      "vendor_a": "http://localhost:4101/vendor_a_catering",
+      "vendor_b": "http://localhost:4102/vendor_b_catering"
+    }
+  }
+}

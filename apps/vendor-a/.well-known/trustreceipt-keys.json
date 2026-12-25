@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "keys": [
+    {
+      "kid": "vendor-a-2026-1",
+      "origin": "http://localhost:4101",
+      "publicKeyJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "uUQqT3Se9jmKxGWxkQzi72EvKYlXvCgPtJSmCvCbjbQ"
+      }
+    }
+  ]
+}

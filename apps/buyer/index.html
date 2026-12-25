@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrustReceipt — Buyer Organizer (4100)</title>
+  <link rel="agent-manifest" href="agent-manifest.json" />
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <main>
+    <h1>TrustReceipt Buyer Organizer</h1>
+    <p>Deterministic catering quote verifier harness (port 4100). User API keys are never sent to vendors.</p>
+    <p id="assistant-status" role="status">Connecting assistant…</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="agents"></div>
+      <details>
+        <summary>⚙ AI model settings</summary>
+        <div data-ns-slot="settings"></div>
+      </details>
+      <div data-ns-slot="chat"></div>
+    </div>
+  </main>
+</body>
+</html>

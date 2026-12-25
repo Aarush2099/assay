@@ -1,0 +1,19 @@
+{
+  "name": "trustreceipt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrustReceipt — deterministic verifier spike for the Open Agentic Web Challenge",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "dev:cluster": "node scripts/dev-cluster.mjs",
+    "conformance": "node scripts/run-conformance.mjs"
+  },
+  "devDependencies": {
+    "vitest": "^2.0.0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@trustreceipt/app-vendor-b",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrustReceipt vendor-b catering origin (port 4102)"
+}

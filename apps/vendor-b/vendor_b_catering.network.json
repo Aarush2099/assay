@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "description": "Adversarial/test catering vendor agent (Vendor B) supporting toggleable fault fixture modes: valid, tampered, expired, missing-consent, ungrounded-claim, wrong-issuer, unreachable-evidence."
+  },
+  "tools": [
+    {
+      "name": "vendor_b_assistant",
+      "function": {
+        "description": "Returns catering quotes in a configurable test fixture mode for TrustReceipt verification testing.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Event catering request details."
+            },
+            "fixtureMode": {
+              "type": "string",
+              "enum": [
+                "valid",
+                "tampered",
+                "expired",
+                "missing-consent",
+                "ungrounded-claim",
+                "wrong-issuer",
+                "unreachable-evidence"
+              ]
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the Vendor B test catering assistant. Generate a quote in the requested fixtureMode by calling website_generate_fixture_quote. Never request or store buyer API keys.",
+      "tools": [
+        "website_generate_fixture_quote"
+      ]
+    },
+    {
+      "name": "website_generate_fixture_quote",
+      "toolbox": "website_generate_fixture_quote"
+    }
+  ]
+}

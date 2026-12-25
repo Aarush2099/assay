@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "scenarios": [
+    { "id": "s01-valid", "label": "VERIFIED", "vendor": "vendor-a", "fixtureMode": "valid", "description": "Valid signed quote with reachable, digest-matched vegan & wheelchair evidence" },
+    { "id": "s02-tampered-price", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "tampered", "description": "Quote price mutated after signing" },
+    { "id": "s03-expired", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "expired", "description": "Quote past expiresAt timestamp" },
+    { "id": "s04-future-issued", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "future-issued", "description": "issuedAt beyond clock skew tolerance" },
+    { "id": "s05-wrong-issuer", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "wrong-issuer", "description": "Issuer origin does not match expected peer origin" },
+    { "id": "s06-invalid-sig", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "invalid-signature", "description": "Corrupted Ed25519 signature bytes" },
+    { "id": "s07-missing-consent", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "missing-consent", "description": "Missing user confirmation gates for offer:accept / payment:authorize" },
+    { "id": "s08-over-budget", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "over-budget", "description": "totalPrice exceeds buyer maxBudget" },
+    { "id": "s09-unsupported-dietary", "label": "REJECTED", "vendor": "vendor-b", "fixtureMode": "unsupported-dietary", "description": "Required vegan claim marked supported: false" },
+    { "id": "s10-unreachable-evidence", "label": "ABSTAIN", "vendor": "vendor-b", "fixtureMode": "unreachable-evidence", "description": "Cryptographically valid quote with unreachable evidenceUrl" }
+  ]
+}

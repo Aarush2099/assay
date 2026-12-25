@@ -1,0 +1,40 @@
+{
+  "brand": "Vendor A Catering",
+  "name": "vendor_a_catering",
+  "version": "1.0.0",
+  "networks": [
+    {
+      "name": "vendor_a_catering",
+      "front_man": "vendor_a_assistant",
+      "hocon": "./vendor_a_catering.network.json",
+      "description": "Authentic catering vendor agent returning valid, signed, grounded quotes.",
+      "tags": ["agentified-website", "trustreceipt"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No outbound partner calls."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "generate_signed_quote"
+    ]
+  }
+}

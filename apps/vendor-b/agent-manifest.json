@@ -1,0 +1,40 @@
+{
+  "brand": "Vendor B Catering",
+  "name": "vendor_b_catering",
+  "version": "1.0.0",
+  "networks": [
+    {
+      "name": "vendor_b_catering",
+      "front_man": "vendor_b_assistant",
+      "hocon": "./vendor_b_catering.network.json",
+      "description": "Test catering vendor agent supporting toggleable fault fixture modes.",
+      "tags": ["agentified-website", "trustreceipt"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No outbound partner calls."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "generate_fixture_quote"
+    ]
+  }
+}

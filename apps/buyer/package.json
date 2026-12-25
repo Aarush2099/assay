@@ -1,0 +1,6 @@
+{
+  "name": "@trustreceipt/app-buyer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrustReceipt buyer origin (port 4100)"
+}

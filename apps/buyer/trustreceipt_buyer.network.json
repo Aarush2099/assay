@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "description": "TrustReceipt two-agent buyer network: organizer_front_man coordinates requests and delegates quote checking to quote_verifier_agent, which runs deterministic verification and requires explicit user confirmation before accepting any offer."
+  },
+  "tools": [
+    {
+      "name": "organizer_front_man",
+      "function": {
+        "description": "Coordinates catering quote requests across vendor peers and delegates verification to quote_verifier_agent.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The catering request and constraints in plain language."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the TrustReceipt organizer front agent. Gather catering quotes from Vendor A and Vendor B, delegate every quote to quote_verifier_agent for deterministic verification, never transmit user API keys to vendors, and always ask the user for explicit confirmation before calling website_accept_verified_offer.",
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        }
+      },
+      "tools": [
+        "quote_verifier_agent",
+        "website_accept_verified_offer",
+        "http://localhost:4101/vendor_a_catering",
+        "http://localhost:4102/vendor_b_catering"
+      ]
+    },
+    {
+      "name": "quote_verifier_agent",
+      "function": {
+        "description": "Runs the deterministic TrustReceipt verifier on a vendor quote against buyer constraints and returns a signed TrustReceipt verdict.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Quote payload and buyer constraints to verify."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the TrustReceipt deterministic quote verifier agent. Always call website_verify_vendor_quote with the vendor quote and buyer constraints. Never mark an unverified claim as VERIFIED; return ABSTAIN when evidence is missing, unreachable, or lacks proof.",
+      "tools": [
+        "website_verify_vendor_quote"
+      ]
+    },
+    {
+      "name": "website_verify_vendor_quote",
+      "toolbox": "website_verify_vendor_quote"
+    },
+    {
+      "name": "website_accept_verified_offer",
+      "toolbox": "website_accept_verified_offer"
+    }
+  ]
+}

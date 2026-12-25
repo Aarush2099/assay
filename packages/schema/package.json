@@ -1,0 +1,11 @@
+{
+  "name": "@trustreceipt/schema",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "description": "Canonical Quote, Request, Constraint & Receipt schemas (Zod)",
+  "license": "MIT",
+  "devDependencies": {
+    "zod": "^3.23.0"
+  }
+}
