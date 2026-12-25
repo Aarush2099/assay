@@ -102,14 +102,18 @@ async function fetchEvidenceDoc(
   }
   const status = res.status ?? 0;
   if (status !== 200) return { reachable: false, status };
-  const body = res.body
-    ? res.body instanceof Uint8Array
+  const body =
+    res.bytes instanceof Uint8Array
+      ? res.bytes
+      : res.body instanceof Uint8Array
       ? res.body
-      : new TextEncoder().encode(String(res.body))
-    : res.text !== undefined
-    ? new TextEncoder().encode(res.text)
-    : undefined;
+      : typeof res.body === "string"
+      ? new TextEncoder().encode(res.body)
+      : res.text !== undefined
+      ? new TextEncoder().encode(res.text)
+      : undefined;
   if (!body) return { reachable: false, status };
+  // Hash exact raw bytes returned by fetchEvidence BEFORE any JSON.parse.
   const digest = await sha256(body);
   const text = new TextDecoder().decode(body);
   return { reachable: true, status, bodyDigest: base64UrlEncode(digest), text };
@@ -249,8 +253,19 @@ export async function verifyQuote(
   const sigResult = await verifyCanonicalSignature(
     q,
     q.integrity.signatureBase64Url,
-    q.issuer.publicKeyJwk
+    q.issuer.publicKeyJwk,
+    q.integrity.payloadDigestSha256
   );
+  if (!sigResult.digestValid) {
+    checks.push(
+      check(
+        "signature_and_digest_valid",
+        "FAIL",
+        "Canonical payloadDigestSha256 does not match quote payload"
+      )
+    );
+    return finalize(checks);
+  }
   if (!sigResult.signatureValid) {
     checks.push(
       check(
@@ -336,7 +351,16 @@ export async function verifyQuote(
           entry.url
         )
       );
-    } else if (entry.digest && fetched.bodyDigest && fetched.bodyDigest !== entry.digest) {
+    } else if (!entry.digest) {
+      checks.push(
+        check(
+          "provenance_reachable_and_matches_digest",
+          "UNVERIFIED",
+          `Evidence for claim "${entry.tag}" at ${entry.url} is missing evidenceDigestSha256`,
+          entry.url
+        )
+      );
+    } else if (fetched.bodyDigest !== entry.digest) {
       checks.push(
         check(
           "provenance_reachable_and_matches_digest",
@@ -470,8 +494,7 @@ async function finalize(checks: Check[]): Promise<TrustReceipt> {
     ? "ABSTAIN"
     : "VERIFIED";
 
-  const canonical = canonicalize({ verdict, checks });
-  const digest = await canonicalDigestSha256(canonical);
+  const digest = await canonicalDigestSha256({ verdict, checks });
   const receiptDigestSha256 = base64UrlEncode(digest);
 
   return { verdict, checks, receiptDigestSha256 };

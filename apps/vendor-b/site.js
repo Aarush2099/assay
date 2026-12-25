@@ -1,7 +1,27 @@
 import { boot } from "./runtime/index.js";
+import { fetchFixtureQuote } from "./site-actions.js";
 
 const status = document.querySelector("#assistant-status");
+const modeSelect = document.querySelector("#fixture-mode");
+const previewEl = document.querySelector("#fixture-preview");
 const siteBase = new URL("./", import.meta.url).href;
+
+async function refreshPreview() {
+  if (!previewEl || !modeSelect) return;
+  try {
+    const { mode, quote } = await fetchFixtureQuote(modeSelect.value);
+    previewEl.textContent = JSON.stringify({ mode, quoteId: quote.quoteId, totalPrice: quote.offer?.totalPrice, expiresAt: quote.expiresAt, issuerOrigin: quote.issuer?.origin }, null, 2);
+  } catch (err) {
+    previewEl.textContent = String(err);
+  }
+}
+
+if (modeSelect) {
+  const qp = new URLSearchParams(location.search).get("mode");
+  if (qp) modeSelect.value = qp;
+  modeSelect.addEventListener("change", refreshPreview);
+  refreshPreview();
+}
 
 boot("#agent-app", {
   originUrl: siteBase,

@@ -10,7 +10,19 @@
 <body>
   <main>
     <h1>Vendor B Catering (Test Fixtures)</h1>
-    <p>Toggleable modes: <code>valid</code>, <code>tampered</code>, <code>expired</code>, <code>missing-consent</code>, <code>ungrounded-claim</code>, <code>wrong-issuer</code>, <code>unreachable-evidence</code> (port 4102).</p>
+    <p>
+      Active fixture mode:
+      <select id="fixture-mode" aria-label="Vendor B fixture mode">
+        <option value="tampered">tampered</option>
+        <option value="expired">expired</option>
+        <option value="ungrounded-claim">ungrounded-claim</option>
+        <option value="wrong-issuer">wrong-issuer</option>
+        <option value="missing-consent">missing-consent</option>
+        <option value="unreachable-evidence">unreachable-evidence</option>
+        <option value="valid">valid</option>
+      </select>
+    </p>
+    <pre id="fixture-preview" style="background:#f4f4f5;padding:12px;border-radius:6px;overflow:auto"></pre>
     <p id="assistant-status" role="status">Connecting assistant…</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>

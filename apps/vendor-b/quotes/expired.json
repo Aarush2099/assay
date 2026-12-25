@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "quoteId": "vb-expired-2026-001",
+  "issuer": {
+    "origin": "http://localhost:4102",
+    "agentId": "vendor-b-catering",
+    "publicKeyJwk": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "SoFeeUJzGJcAvZ7bGb9FPKLj1jnIFyCEIYkkgS-FfLg"
+    }
+  },
+  "issuedAt": "2026-11-01T00:00:00Z",
+  "expiresAt": "2026-12-01T00:00:00Z",
+  "offer": {
+    "totalPrice": {
+      "amount": 2300,
+      "currency": "USD"
+    },
+    "headcount": 80,
+    "dietary": [
+      {
+        "tag": "vegan",
+        "supported": true,
+        "evidenceUrl": "http://localhost:4102/evidence/menu-2026.json#vegan",
+        "evidenceDigestSha256": "nAXGOILGbI7JY1M7Btq_k1Hk9L6o2-JCcIY7paqA9uo"
+      }
+    ],
+    "accessibility": [
+      {
+        "tag": "wheelchair_accessible",
+        "supported": true,
+        "evidenceUrl": "http://localhost:4102/evidence/venue-access.json",
+        "evidenceDigestSha256": "3QIotgCjuKulCaUnHzKyLW0IlU52dTfAviF_Tp3gTqs"
+      }
+    ]
+  },
+  "consent": {
+    "scope": [
+      "quote:read"
+    ],
+    "requiresUserConfirmationFor": [
+      "offer:accept",
+      "payment:authorize"
+    ],
+    "piiMinimized": true
+  },
+  "integrity": {
+    "canonicalization": "JCS-RFC8785",
+    "payloadDigestSha256": "zw-rdQzkhbtQsHtpb7qwybVgGGQnecEy1LuX3C8rVyk",
+    "signatureAlg": "Ed25519",
+    "signatureBase64Url": "ZciTjPVtov_CpDs4Dg6SZ54udLcOnGGtCUU1hv9z-U9JvPzpNvPxEU6aoalJV0jRP7aat0uYXUTMoY2-NZycCw"
+  }
+}

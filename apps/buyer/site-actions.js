@@ -1,28 +1,213 @@
+import { verifyQuote } from "./verifier-bundle.js";
+
+export const DEFAULT_VENDOR_A_ORIGIN = "http://localhost:4101";
+export const DEFAULT_VENDOR_B_ORIGIN = "http://localhost:4102";
+
+export const VENDOR_B_MODES = [
+  "tampered",
+  "expired",
+  "ungrounded-claim",
+  "wrong-issuer",
+  "missing-consent",
+  "unreachable-evidence",
+  "valid",
+];
+
+/**
+ * In-memory registry of verified TrustReceipts keyed by quoteId.
+ * Only entries stored here with verdict === "VERIFIED" and unexpired timestamps
+ * may pass acceptVerifiedOffer().
+ */
+export const verifiedReceipts = new Map();
+
+export async function fetchIssuerKeys(origin) {
+  const url = `${origin.replace(/\/$/, "")}/.well-known/trustreceipt-keys.json`;
+  try {
+    const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+    if (!res.ok) return { status: res.status, keys: [] };
+    const data = await res.json();
+    return { status: res.status, keys: Array.isArray(data?.keys) ? data.keys : [] };
+  } catch {
+    return { status: 0, keys: [] };
+  }
+}
+
+export async function fetchEvidence(url) {
+  try {
+    const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+    if (!res.ok) return { ok: false, status: res.status };
+    const buf = await res.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const text = new TextDecoder().decode(bytes);
+    return { ok: true, status: res.status, bytes, text };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+export async function fetchLiveVendorQuote(vendorOrigin, fixtureMode) {
+  const cleanOrigin = vendorOrigin.replace(/\/$/, "");
+  const isVendorB = cleanOrigin === DEFAULT_VENDOR_B_ORIGIN || Boolean(fixtureMode);
+  const file = isVendorB
+    ? `${VENDOR_B_MODES.includes(fixtureMode) ? fixtureMode : "tampered"}.json`
+    : "authentic.json";
+  const url = `${cleanOrigin}/quotes/${file}`;
+  const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch quote (${res.status}) from ${url}`);
+  }
+  const quote = await res.json();
+  return { quote, quoteUrl: url, quoteFile: file };
+}
+
+export async function verifyVendorQuote({
+  vendorOrigin = DEFAULT_VENDOR_A_ORIGIN,
+  fixtureMode,
+  quote: providedQuote,
+  expectedOrigin,
+  buyerConstraints,
+  nowIso = new Date().toISOString(),
+  trustedCertifierOrigins = [],
+  allowLoopback = true,
+} = {}) {
+  const targetOrigin = (expectedOrigin || vendorOrigin).replace(/\/$/, "");
+  let quote = providedQuote;
+  let quoteUrl = null;
+  if (!quote) {
+    const fetched = await fetchLiveVendorQuote(targetOrigin, fixtureMode);
+    quote = fetched.quote;
+    quoteUrl = fetched.quoteUrl;
+  }
+
+  const constraints = {
+    maxBudget: Number(buyerConstraints?.maxBudget ?? 2500),
+    currency: String(buyerConstraints?.currency ?? "USD").toUpperCase(),
+    minHeadcount: Number(buyerConstraints?.minHeadcount ?? 80),
+    requiredDietary: Array.isArray(buyerConstraints?.requiredDietary)
+      ? buyerConstraints.requiredDietary
+      : ["vegan"],
+    requiredAccessibility: Array.isArray(buyerConstraints?.requiredAccessibility)
+      ? buyerConstraints.requiredAccessibility
+      : ["wheelchair_accessible"],
+    ...(buyerConstraints?.requestId ? { requestId: buyerConstraints.requestId } : {}),
+  };
+
+  const receipt = await verifyQuote(quote, constraints, {
+    nowIso,
+    expectedOrigin: targetOrigin,
+    trustedCertifierOrigins,
+    allowLoopback,
+    fetchIssuerKeys,
+    fetchEvidence,
+  });
+
+  const record = {
+    quoteId: quote?.quoteId ?? "unknown",
+    expectedOrigin: targetOrigin,
+    fixtureMode: fixtureMode ?? (targetOrigin === DEFAULT_VENDOR_A_ORIGIN ? "authentic" : "valid"),
+    quoteUrl,
+    quote,
+    buyerConstraints: constraints,
+    receipt,
+    verifiedAt: nowIso,
+  };
+
+  if (quote?.quoteId) {
+    verifiedReceipts.set(quote.quoteId, record);
+  }
+
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent("trustreceipt:updated", { detail: record }));
+  }
+
+  return record;
+}
+
+export function acceptVerifiedOffer(quoteId, nowMs = Date.now()) {
+  const record = verifiedReceipts.get(quoteId);
+  if (!record || record.receipt.verdict !== "VERIFIED") {
+    return {
+      accepted: false,
+      error: "ACCEPTANCE_BLOCKED_UNVERIFIED_OR_EXPIRED",
+      reason: !record
+        ? `No TrustReceipt found for quoteId "${quoteId}". Verify the quote first.`
+        : `Quote "${quoteId}" has verdict "${record.receipt.verdict}", not "VERIFIED".`,
+    };
+  }
+  const expiresMs = Date.parse(record.quote?.expiresAt ?? "");
+  if (Number.isNaN(expiresMs) || nowMs > expiresMs) {
+    return {
+      accepted: false,
+      error: "ACCEPTANCE_BLOCKED_UNVERIFIED_OR_EXPIRED",
+      reason: `Quote "${quoteId}" is expired (${record.quote?.expiresAt ?? "missing"}).`,
+    };
+  }
+  return {
+    accepted: true,
+    quoteId,
+    expectedOrigin: record.expectedOrigin,
+    totalPrice: record.quote.offer.totalPrice,
+    receiptDigestSha256: record.receipt.receiptDigestSha256,
+    acceptedAt: new Date(nowMs).toISOString(),
+    status: "accepted_demo",
+  };
+}
+
 export function registerActions(actions) {
   actions.register({
     name: "verify_vendor_quote",
-    description: "Run deterministic TrustReceipt verification on a vendor quote against buyer constraints.",
+    description: "Fetch a live cross-origin vendor quote (or verify a supplied quote) using the deterministic TrustReceipt verifier and return its full TrustReceipt.",
     effect: "read",
     inputSchema: {
       type: "object",
       properties: {
-        vendorOrigin: { type: "string", description: "Expected vendor origin URL" },
-        maxBudget: { type: "number", description: "Maximum budget in USD" },
-        headcount: { type: "integer", description: "Required headcount" },
+        vendorOrigin: { type: "string", description: "Vendor origin URL, e.g. http://localhost:4101 or http://localhost:4102" },
+        expectedOrigin: { type: "string", description: "Expected issuer origin URL for key pinning" },
+        fixtureMode: { type: "string", enum: VENDOR_B_MODES, description: "Optional Vendor B fixture mode" },
+        quoteJson: { type: "string", description: "Optional JSON-encoded signed quote object to verify directly" },
+        maxBudget: { type: "number", description: "Maximum budget (default 2500)" },
+        currency: { type: "string", description: "ISO 4217 currency code (default USD)" },
+        minHeadcount: { type: "integer", description: "Minimum guest headcount (default 80)" },
+        requiredDietary: { type: "array", items: { type: "string" } },
+        requiredAccessibility: { type: "array", items: { type: "string" } },
+        requestId: { type: "string" },
       },
       additionalProperties: false,
     },
-    execute: async (args) => ({
-      ok: true,
-      verdict: "ABSTAIN",
-      reason: "Provide a signed quote payload and reachable pinned origin keys for verification.",
-      checkedOrigin: args.vendorOrigin || "http://localhost:4101",
-    }),
+    execute: async (args) => {
+      let parsedQuote;
+      if (args?.quoteJson) {
+        parsedQuote = JSON.parse(args.quoteJson);
+      }
+      const record = await verifyVendorQuote({
+        vendorOrigin: args?.vendorOrigin || DEFAULT_VENDOR_A_ORIGIN,
+        expectedOrigin: args?.expectedOrigin,
+        fixtureMode: args?.fixtureMode,
+        quote: parsedQuote,
+        buyerConstraints: {
+          maxBudget: args?.maxBudget ?? 2500,
+          currency: args?.currency ?? "USD",
+          minHeadcount: args?.minHeadcount ?? 80,
+          requiredDietary: args?.requiredDietary ?? ["vegan"],
+          requiredAccessibility: args?.requiredAccessibility ?? ["wheelchair_accessible"],
+          requestId: args?.requestId,
+        },
+      });
+      return {
+        ok: true,
+        quoteId: record.quoteId,
+        expectedOrigin: record.expectedOrigin,
+        verdict: record.receipt.verdict,
+        checks: record.receipt.checks,
+        receiptDigestSha256: record.receipt.receiptDigestSha256,
+        receipt: record.receipt,
+      };
+    },
   });
 
   actions.register({
     name: "accept_verified_offer",
-    description: "Accept a verified catering offer. Irreversible; requires explicit user confirmation.",
+    description: "Accept a verified catering offer. Irreversible; requires explicit user confirmation AND a stored VERIFIED, unexpired TrustReceipt.",
     effect: "irreversible",
     inputSchema: {
       type: "object",
@@ -32,10 +217,6 @@ export function registerActions(actions) {
       required: ["quoteId"],
       additionalProperties: false,
     },
-    execute: async (args) => ({
-      ok: true,
-      acceptedQuoteId: args.quoteId,
-      status: "accepted_demo",
-    }),
+    execute: async (args) => acceptVerifiedOffer(args.quoteId),
   });
 }

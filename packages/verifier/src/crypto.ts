@@ -91,12 +91,22 @@ export async function signCanonical(
 export async function verifyCanonicalSignature(
   value: unknown,
   signatureBase64Url: string,
-  publicKeyJwk: Ed25519KeyPair["publicKeyJwk"]
-): Promise<{ digestValid: boolean; signatureValid: boolean }> {
+  publicKeyJwk: Ed25519KeyPair["publicKeyJwk"],
+  expectedPayloadDigestSha256?: string
+): Promise<{ digestValid: boolean; signatureValid: boolean; computedDigestSha256: string }> {
   const canonical = canonicalize(stripSignatureFields(value));
   const encoder = new TextEncoder();
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(canonical)));
-  const signature = base64UrlDecode(signatureBase64Url);
-  const signatureValid = await verifyEd25519(digest, signature, publicKeyJwk);
-  return { digestValid: true, signatureValid };
+  const computedDigestSha256 = base64UrlEncode(digest);
+  const digestValid =
+    expectedPayloadDigestSha256 === undefined ||
+    expectedPayloadDigestSha256 === computedDigestSha256;
+  let signatureValid = false;
+  try {
+    const signature = base64UrlDecode(signatureBase64Url);
+    signatureValid = await verifyEd25519(digest, signature, publicKeyJwk);
+  } catch {
+    signatureValid = false;
+  }
+  return { digestValid, signatureValid, computedDigestSha256 };
 }

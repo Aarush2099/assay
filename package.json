@@ -10,7 +10,10 @@
   ],
   "scripts": {
     "test": "vitest run",
+    "build:fixtures": "node scripts/generate-signed-fixtures.mjs",
+    "build:browser": "node scripts/build-browser-verifier.mjs",
     "dev:cluster": "node scripts/dev-cluster.mjs",
+    "verify:e2e": "node scripts/verify-e2e.mjs",
     "conformance": "node scripts/run-conformance.mjs"
   },
   "devDependencies": {

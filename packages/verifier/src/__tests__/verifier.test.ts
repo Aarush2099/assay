@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import {
+  canonicalize,
   generateEd25519KeyPair,
   signCanonical,
   verifyQuote,
@@ -409,5 +410,128 @@ describe("TrustReceipt verifier", () => {
     );
     expect(receipt.verdict).toBe("REJECTED");
     expect(receipt.checks.find((c) => c.id === "constraints_satisfied" && c.status === "FAIL")).toBeDefined();
+  });
+
+  // ---- Day 2 P1 verifier fixes ----
+
+  it("21. [P1] canonicalize omits undefined optional object properties (JCS semantics)", () => {
+    const withUndefined = { a: 1, b: undefined, nested: { x: "ok", y: undefined } };
+    const withoutUndefined = { a: 1, nested: { x: "ok" } };
+    expect(canonicalize(withUndefined)).toBe(canonicalize(withoutUndefined));
+    expect(canonicalize(withUndefined)).toBe('{"a":1,"nested":{"x":"ok"}}');
+    expect(canonicalize([1, undefined, 3])).toBe("[1,null,3]");
+  });
+
+  it("22. [P1] raw-byte evidence digest verification hashes exact UTF-8 bytes before JSON.parse", async () => {
+    // Pretty-printed JSON with newlines/indentation whose raw bytes differ from JSON.stringify(...)
+    const rawMenuText = '{\n  "vegan": true,\n  "note": "raw-bytes"\n}\n';
+    const rawAccessText = '{\n  "wheelchair_accessible": true\n}\n';
+    const rawMenuBytes = new TextEncoder().encode(rawMenuText);
+    const rawAccessBytes = new TextEncoder().encode(rawAccessText);
+
+    const q = await buildSignedQuote(
+      {
+        offer: {
+          ...validQuote.offer,
+          dietary: [
+            {
+              tag: "vegan",
+              supported: true,
+              evidenceUrl: "http://localhost:4101/evidence/menu-2026.json#vegan",
+              evidenceDigestSha256: await sha256B64Url(rawMenuText),
+            },
+          ],
+          accessibility: [
+            {
+              tag: "wheelchair_accessible",
+              supported: true,
+              evidenceUrl: "http://localhost:4101/evidence/venue-access.json",
+              evidenceDigestSha256: await sha256B64Url(rawAccessText),
+            },
+          ],
+        },
+      },
+      vendorAKeys,
+      {
+        "http://localhost:4101/evidence/menu-2026.json": rawMenuText,
+        "http://localhost:4101/evidence/venue-access.json": rawAccessText,
+      }
+    );
+
+    const passReceipt = await verifyQuote(
+      q,
+      buyerConstraints,
+      makeContext({
+        fetchEvidence: async (url) => {
+          if (url === "http://localhost:4101/evidence/menu-2026.json") {
+            return { ok: true, status: 200, bytes: rawMenuBytes, text: rawMenuText };
+          }
+          if (url === "http://localhost:4101/evidence/venue-access.json") {
+            return { ok: true, status: 200, bytes: rawAccessBytes, text: rawAccessText };
+          }
+          return { ok: false, status: 404 };
+        },
+      })
+    );
+    expect(passReceipt.verdict).toBe("VERIFIED");
+
+    // Same JSON content minified (different raw bytes) MUST fail digest verification
+    const minifiedMenuBytes = new TextEncoder().encode(JSON.stringify(JSON.parse(rawMenuText)));
+    const failReceipt = await verifyQuote(
+      q,
+      buyerConstraints,
+      makeContext({
+        fetchEvidence: async (url) => {
+          if (url === "http://localhost:4101/evidence/menu-2026.json") {
+            return { ok: true, status: 200, bytes: minifiedMenuBytes };
+          }
+          if (url === "http://localhost:4101/evidence/venue-access.json") {
+            return { ok: true, status: 200, bytes: rawAccessBytes };
+          }
+          return { ok: false, status: 404 };
+        },
+      })
+    );
+    expect(failReceipt.verdict).toBe("REJECTED");
+    expect(failReceipt.checks.find((c) => c.id === "provenance_reachable_and_matches_digest" && c.status === "FAIL")).toBeDefined();
+  });
+
+  it("23. [P1] evidenceUrl missing evidenceDigestSha256 -> ABSTAIN (never VERIFIED)", async () => {
+    const q = await buildSignedQuote(
+      {
+        offer: {
+          ...validQuote.offer,
+          dietary: [
+            {
+              tag: "vegan",
+              supported: true,
+              evidenceUrl: "http://localhost:4101/evidence/menu-2026.json#vegan",
+            },
+          ],
+        },
+      },
+      vendorAKeys,
+      {
+        "http://localhost:4101/evidence/venue-access.json": JSON.stringify({ wheelchair_accessible: true }),
+      }
+    );
+    // Explicitly remove digest if helper didn't set it (we passed no menu entry)
+    delete q.offer.dietary![0].evidenceDigestSha256;
+    const signed = await signCanonical(q, vendorAKeys.privateKeyJwk);
+    q.integrity.payloadDigestSha256 = signed.payloadDigestSha256;
+    q.integrity.signatureBase64Url = signed.signatureBase64Url;
+
+    const receipt = await verifyQuote(q, buyerConstraints, makeContext());
+    expect(receipt.verdict).toBe("ABSTAIN");
+  });
+
+  it("24. [P1] mismatched payloadDigestSha256 -> REJECTED", async () => {
+    const badDigest: Quote = {
+      ...validQuote,
+      integrity: { ...validQuote.integrity, payloadDigestSha256: "AAAA_tampered_digest" },
+    };
+    const receipt = await verifyQuote(badDigest, buyerConstraints, makeContext());
+    expect(receipt.verdict).toBe("REJECTED");
+    expect(receipt.checks.find((c) => c.id === "signature_and_digest_valid")?.status).toBe("FAIL");
   });
 });

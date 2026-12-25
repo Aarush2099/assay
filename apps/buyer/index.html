@@ -3,15 +3,61 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TrustReceipt — Buyer Organizer (4100)</title>
+  <title>TrustReceipt — Buyer Organizer &amp; Comparison Desk (4100)</title>
   <link rel="agent-manifest" href="agent-manifest.json" />
   <script type="module" src="site.js"></script>
 </head>
-<body>
-  <main>
-    <h1>TrustReceipt Buyer Organizer</h1>
-    <p>Deterministic catering quote verifier harness (port 4100). User API keys are never sent to vendors.</p>
-    <p id="assistant-status" role="status">Connecting assistant…</p>
+<body style="font-family:system-ui,-apple-system,sans-serif;max-width:1160px;margin:0 auto;padding:20px;background:#f8fafc;color:#111827">
+  <header style="margin-bottom:20px">
+    <h1 style="margin:0 0 4px 0">TrustReceipt — Comparison Desk</h1>
+    <p style="margin:0;color:#4b5563;font-size:14px">
+      Pure deterministic Web Crypto verification across live cross-origin vendor peers (ports <code>4101</code> &amp; <code>4102</code>). A signature verifies integrity, not truth. User API keys are never sent to vendors.
+    </p>
+  </header>
+
+  <section aria-labelledby="desk-heading" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:20px">
+    <h2 id="desk-heading" style="margin:0 0 12px 0;font-size:16px">Organizer Constraints &amp; Test Fixture Mode</h2>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+      <label style="display:flex;flex-direction:column;font-size:13px;gap:4px">
+        Max Budget (USD)
+        <input id="constraint-budget" type="number" min="0" step="50" value="2500" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;width:130px" />
+      </label>
+      <label style="display:flex;flex-direction:column;font-size:13px;gap:4px">
+        Min Headcount
+        <input id="constraint-headcount" type="number" min="1" step="1" value="80" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;width:100px" />
+      </label>
+      <fieldset style="border:1px solid #e2e8f0;border-radius:6px;padding:6px 10px;margin:0;font-size:13px">
+        <legend style="font-size:12px;color:#4b5563">Required Evidence Claims</legend>
+        <label style="margin-right:10px"><input id="constraint-vegan" type="checkbox" checked /> vegan</label>
+        <label><input id="constraint-access" type="checkbox" checked /> wheelchair_accessible</label>
+      </fieldset>
+      <label style="display:flex;flex-direction:column;font-size:13px;gap:4px">
+        Vendor B Fault Mode
+        <select id="vendor-b-mode" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px">
+          <option value="tampered">tampered (price mutated post-sign)</option>
+          <option value="expired">expired</option>
+          <option value="ungrounded-claim">ungrounded-claim (valid sig, missing proof)</option>
+          <option value="wrong-issuer">wrong-issuer (spoofed origin)</option>
+          <option value="missing-consent">missing-consent (no offer:accept gate)</option>
+          <option value="unreachable-evidence">unreachable-evidence (404)</option>
+          <option value="valid">valid ($2,650 competing quote)</option>
+        </select>
+      </label>
+      <button id="run-verification" type="button" style="padding:8px 16px;border-radius:6px;border:none;background:#1d4ed8;color:#ffffff;font-weight:600;cursor:pointer">
+        Run Cross-Origin Verification
+      </button>
+    </div>
+    <p id="desk-status" role="status" style="margin:10px 0 0 0;font-size:13px;color:#334155"></p>
+  </section>
+
+  <section aria-labelledby="results-heading" style="margin-bottom:24px">
+    <h2 id="results-heading" style="margin:0 0 12px 0;font-size:16px">Side-by-Side TrustReceipts</h2>
+    <div id="comparison-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px"></div>
+  </section>
+
+  <section aria-labelledby="assistant-heading" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:16px">
+    <h2 id="assistant-heading" style="margin:0 0 6px 0;font-size:16px">Agent Assistant (Open Agentic Web Runtime)</h2>
+    <p id="assistant-status" role="status" style="margin:0 0 10px 0;font-size:13px;color:#4b5563">Connecting assistant…</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div data-ns-slot="agents"></div>
@@ -21,6 +67,6 @@
       </details>
       <div data-ns-slot="chat"></div>
     </div>
-  </main>
+  </section>
 </body>
 </html>

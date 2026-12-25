@@ -99,11 +99,15 @@ export interface VerificationContext {
     keys: PinnedIssuerKey[];
   };
   fetchEvidence: (url: string) => Promise<{
+    ok?: boolean;
     status: number;
+    bytes?: Uint8Array;
     body?: Uint8Array | string;
     text?: string;
   }> | {
+    ok?: boolean;
     status: number;
+    bytes?: Uint8Array;
     body?: Uint8Array | string;
     text?: string;
   };
