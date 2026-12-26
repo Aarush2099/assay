@@ -13,4 +13,9 @@ export {
   verifyCanonicalSignature,
   type Ed25519KeyPair,
 } from "./crypto.js";
-export { verifyQuote, type VerificationContext } from "./verify.js";
+export {
+  verifyQuote,
+  computeConstraintsHash,
+  normalizeBuyerConstraints,
+  type VerificationContext,
+} from "./verify.js";

@@ -3,8 +3,13 @@ import {
   DEFAULT_VENDOR_A_ORIGIN,
   DEFAULT_VENDOR_B_ORIGIN,
   acceptVerifiedOffer,
+  setActiveConstraints,
   verifyVendorQuote,
 } from "./site-actions.js";
+
+const qp = new URLSearchParams(location.search);
+const VENDOR_A_ORIGIN = (qp.get("vendorA") || DEFAULT_VENDOR_A_ORIGIN).replace(/\/$/, "");
+const VENDOR_B_ORIGIN = (qp.get("vendorB") || DEFAULT_VENDOR_B_ORIGIN).replace(/\/$/, "");
 
 const statusEl = document.querySelector("#assistant-status");
 const deskStatusEl = document.querySelector("#desk-status");
@@ -148,8 +153,9 @@ function renderAll() {
   cardsEl.innerHTML = html.join("");
 
   cardsEl.querySelectorAll(".btn-accept").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const quoteId = btn.getAttribute("data-quote-id");
+      const currentConstraints = readConstraints();
       const ok = window.confirm(
         `Confirm irreversible action: Accept verified catering offer "${quoteId}"?\n\nNo payment is sent in this demo.`
       );
@@ -157,7 +163,7 @@ function renderAll() {
         if (deskStatusEl) deskStatusEl.textContent = `Acceptance cancelled by user for ${quoteId}.`;
         return;
       }
-      const res = acceptVerifiedOffer(quoteId);
+      const res = await acceptVerifiedOffer(quoteId, currentConstraints);
       if (deskStatusEl) {
         deskStatusEl.textContent = res.accepted
           ? `ACCEPTED (demo): ${quoteId} · receipt ${res.receiptDigestSha256}`
@@ -192,13 +198,13 @@ async function runCrossOriginVerification() {
   try {
     const [aRec, bRec] = await Promise.all([
       verifyVendorQuote({
-        vendorOrigin: DEFAULT_VENDOR_A_ORIGIN,
-        expectedOrigin: DEFAULT_VENDOR_A_ORIGIN,
+        vendorOrigin: VENDOR_A_ORIGIN,
+        expectedOrigin: VENDOR_A_ORIGIN,
         buyerConstraints,
       }),
       verifyVendorQuote({
-        vendorOrigin: DEFAULT_VENDOR_B_ORIGIN,
-        expectedOrigin: DEFAULT_VENDOR_B_ORIGIN,
+        vendorOrigin: VENDOR_B_ORIGIN,
+        expectedOrigin: VENDOR_B_ORIGIN,
         fixtureMode: vendorBMode,
         buyerConstraints,
       }),
@@ -219,12 +225,16 @@ async function runCrossOriginVerification() {
 window.addEventListener("trustreceipt:updated", (ev) => {
   const record = ev.detail;
   if (!record) return;
-  const slot = record.expectedOrigin === DEFAULT_VENDOR_A_ORIGIN
+  const slot = record.expectedOrigin === VENDOR_A_ORIGIN
     ? "Vendor A (Authentic)"
     : "Vendor B (Adversarial / Test)";
   latestBySlot.set(slot, record);
   renderAll();
 });
+
+for (const el of [maxBudgetEl, minHeadcountEl, reqVeganEl, reqAccessEl]) {
+  el?.addEventListener("change", () => setActiveConstraints(readConstraints()));
+}
 
 if (runBtn) {
   runBtn.addEventListener("click", runCrossOriginVerification);

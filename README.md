@@ -57,9 +57,40 @@ npm run dev:cluster
 # Run end-to-end cross-origin HTTP verification across vendor-a + all 7 vendor-b modes
 npm run verify:e2e
 
+# Run the 36-scenario benchmark (dev-12 + frozen holdout-24) -> writes docs/BENCHMARK.md & eval/results/latest.json
+npm run eval
+
 # Run official Open Agentic Web Stage 1 conformance checker across all 3 origins
 node scripts/run-conformance.mjs --local-site --chrome "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
+
+## Multi-Origin Public HTTPS Deployment (`S2 site.https = PASS`)
+
+Each app (`apps/buyer`, `apps/vendor-a`, `apps/vendor-b`) includes `_headers` (Cloudflare Pages / Netlify) and `vercel.json` (Vercel) so all public agentic, key-pinning, quote, and evidence JSON files serve with `Access-Control-Allow-Origin: *`.
+
+```powershell
+# 1. Configure all 3 public HTTPS origins and re-sign all quotes/keys
+node scripts/configure-origins.mjs `
+  --buyer https://trustreceipt-buyer.example `
+  --vendor-a https://trustreceipt-vendor-a.example `
+  --vendor-b https://trustreceipt-vendor-b.example
+
+# 2. Deploy each folder (apps/buyer, apps/vendor-a, apps/vendor-b) to its own origin
+
+# 3. Verify all 3 live HTTPS origins against the official Stage 1 checker
+node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-buyer.example/
+node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-a.example/
+node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-b.example/
+
+# Restore localhost defaults afterwards if needed
+node scripts/configure-origins.mjs --reset-local
+```
+
+You can also override vendor origins at runtime in the buyer UI via `?vendorA=https://...&vendorB=https://...`.
+
+## Benchmark
+
+See [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) for measured `dev-12` and frozen `holdout-24` evaluation results comparing TrustReceipt's deterministic verifier against the Signature+Schema-Only ablation baseline.
 
 ## Conformance Baseline
 

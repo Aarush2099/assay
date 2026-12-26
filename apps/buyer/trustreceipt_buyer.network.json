@@ -15,7 +15,9 @@
               "description": "The catering request and constraints in plain language."
             }
           },
-          "required": ["request"]
+          "required": [
+            "request"
+          ]
         }
       },
       "instructions": "You are the TrustReceipt organizer front agent. Gather catering quotes from Vendor A and Vendor B, delegate every quote to quote_verifier_agent for deterministic verification, never transmit user API keys to vendors, and always ask the user for explicit confirmation before calling website_accept_verified_offer.",
@@ -43,7 +45,9 @@
               "description": "Quote payload and buyer constraints to verify."
             }
           },
-          "required": ["request"]
+          "required": [
+            "request"
+          ]
         }
       },
       "instructions": "You are the TrustReceipt deterministic quote verifier agent. Always call website_verify_vendor_quote with the vendor quote and buyer constraints. Never mark an unverified claim as VERIFIED; return ABSTAIN when evidence is missing, unreachable, or lacks proof.",

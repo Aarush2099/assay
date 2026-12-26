@@ -4,6 +4,7 @@ import {
   DEFAULT_VENDOR_A_ORIGIN,
   DEFAULT_VENDOR_B_ORIGIN,
   acceptVerifiedOffer,
+  setActiveConstraints,
   verifyVendorQuote,
   verifiedReceipts,
 } from "../apps/buyer/site-actions.js";
@@ -13,7 +14,7 @@ await new Promise((r) => setTimeout(r, 400));
 
 const results = [];
 
-function record(label, rec, acceptRes, expectedVerdict, expectedAccepted) {
+function record(label, rec, acceptRes, expectedVerdict, expectedAccepted, expectedError = "ACCEPTANCE_BLOCKED_UNVERIFIED_OR_EXPIRED") {
   const failedChecks = rec.receipt.checks
     .filter((c) => c.status !== "PASS")
     .map((c) => `${c.id}:${c.status}`);
@@ -28,13 +29,11 @@ function record(label, rec, acceptRes, expectedVerdict, expectedAccepted) {
   assert.equal(rec.receipt.verdict, expectedVerdict, `${label}: expected verdict ${expectedVerdict}, got ${rec.receipt.verdict}`);
   assert.equal(acceptRes.accepted, expectedAccepted, `${label}: expected accepted=${expectedAccepted}, got ${acceptRes.accepted}`);
   if (!expectedAccepted) {
-    assert.equal(acceptRes.error, "ACCEPTANCE_BLOCKED_UNVERIFIED_OR_EXPIRED", `${label}: expected exact block error`);
+    assert.equal(acceptRes.error, expectedError, `${label}: expected exact error ${expectedError}, got ${acceptRes.error}`);
   }
 }
 
 try {
-  // Use deterministic clock inside validity window of valid fixtures (2026-12-26..2027-02-01)
-  // while expired.json expired on 2026-12-01.
   const nowIso = "2026-12-26T12:00:00Z";
   const nowMs = Date.parse(nowIso);
 
@@ -54,7 +53,7 @@ try {
     buyerConstraints: defaultConstraints,
     nowIso,
   });
-  record("vendor-a / authentic ($2,500 budget)", aRec, acceptVerifiedOffer(aRec.quoteId, nowMs), "VERIFIED", true);
+  record("vendor-a / authentic ($2,500 budget)", aRec, await acceptVerifiedOffer(aRec.quoteId, defaultConstraints, nowMs), "VERIFIED", true);
 
   // 2. vendor-b modes at $2,500 budget
   const vbExpectations = [
@@ -76,7 +75,7 @@ try {
       buyerConstraints: defaultConstraints,
       nowIso,
     });
-    record(`vendor-b / ${mode} ($2,500 budget)`, rec, acceptVerifiedOffer(rec.quoteId, nowMs), expVerdict, expAccepted);
+    record(`vendor-b / ${mode} ($2,500 budget)`, rec, await acceptVerifiedOffer(rec.quoteId, defaultConstraints, nowMs), expVerdict, expAccepted);
   }
 
   // Also confirm wrong-issuer specifically fails issuer_key_pinned when checked against vendor-a origin
@@ -98,21 +97,35 @@ try {
   );
 
   // 3. vendor-b valid when budget raised to $3,000 ($2,650 <= $3,000) -> VERIFIED, accept succeeds
+  const budget3k = { ...defaultConstraints, maxBudget: 3000 };
   verifiedReceipts.clear();
   const vbValid3k = await verifyVendorQuote({
     vendorOrigin: DEFAULT_VENDOR_B_ORIGIN,
     expectedOrigin: DEFAULT_VENDOR_B_ORIGIN,
     fixtureMode: "valid",
-    buyerConstraints: { ...defaultConstraints, maxBudget: 3000 },
+    buyerConstraints: budget3k,
     nowIso,
   });
-  record("vendor-b / valid ($3,000 budget)", vbValid3k, acceptVerifiedOffer(vbValid3k.quoteId, nowMs), "VERIFIED", true);
+  record("vendor-b / valid ($3,000 budget)", vbValid3k, await acceptVerifiedOffer(vbValid3k.quoteId, budget3k, nowMs), "VERIFIED", true);
+
+  // 4. [Day 3 Regression] Stale-constraint acceptance bypass:
+  //    verify vendor-b / valid at $3,000 (VERIFIED), then tighten active budget to $2,500 -> MUST fail with ACCEPTANCE_BLOCKED_CONSTRAINTS_CHANGED
+  setActiveConstraints(defaultConstraints);
+  const staleAcceptRes = await acceptVerifiedOffer(vbValid3k.quoteId, defaultConstraints, nowMs);
+  record(
+    "vendor-b / valid (stale $3k -> $2.5k)",
+    vbValid3k,
+    staleAcceptRes,
+    "VERIFIED",
+    false,
+    "ACCEPTANCE_BLOCKED_CONSTRAINTS_CHANGED"
+  );
 
   console.log("\n=== TRUSTRECEIPT E2E CROSS-ORIGIN VERIFICATION RESULTS ===");
   for (const r of results) {
     const checks = r.nonPassChecks.length ? ` [${r.nonPassChecks.join(", ")}]` : " [ALL PASS]";
     console.log(
-      `${r.case.padEnd(38)} -> ${r.verdict.padEnd(8)} | accept=${String(r.accepted).padEnd(5)}${r.acceptError ? ` (${r.acceptError})` : ""}${checks} | digest=${r.receiptDigest}`
+      `${r.case.padEnd(39)} -> ${r.verdict.padEnd(8)} | accept=${String(r.accepted).padEnd(5)}${r.acceptError ? ` (${r.acceptError})` : ""}${checks} | digest=${r.receiptDigest}`
     );
   }
   console.log(`wrong-issuer vs vendor-a expectedOrigin -> ${wiPinnedRec.receipt.verdict} [issuer_key_pinned:${wiPinnedRec.receipt.checks.find((c) => c.id === "issuer_key_pinned")?.status}]`);

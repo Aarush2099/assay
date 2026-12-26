@@ -554,6 +554,20 @@ async function verifyQuote(quote, buyerConstraints, context) {
   }
   return finalize(checks);
 }
+function normalizeBuyerConstraints(constraints) {
+  return {
+    maxBudget: Number(constraints.maxBudget),
+    currency: String(constraints.currency).toUpperCase(),
+    ...constraints.minHeadcount !== void 0 ? { minHeadcount: Number(constraints.minHeadcount) } : {},
+    ...constraints.requestId !== void 0 ? { requestId: String(constraints.requestId) } : {},
+    requiredDietary: [...constraints.requiredDietary ?? []].sort(),
+    requiredAccessibility: [...constraints.requiredAccessibility ?? []].sort()
+  };
+}
+async function computeConstraintsHash(constraints) {
+  const digest = await canonicalDigestSha256(normalizeBuyerConstraints(constraints));
+  return base64UrlEncode(digest);
+}
 async function finalize(checks) {
   const hasFail = checks.some((c) => c.status === "FAIL");
   const hasUnverified = checks.some((c) => c.status === "UNVERIFIED");
@@ -567,7 +581,9 @@ export {
   base64UrlEncode,
   canonicalDigestSha256,
   canonicalize,
+  computeConstraintsHash,
   generateEd25519KeyPair,
+  normalizeBuyerConstraints,
   sha256,
   signCanonical,
   signEd25519,

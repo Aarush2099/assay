@@ -8,7 +8,10 @@
       "front_man": "organizer_front_man",
       "hocon": "./trustreceipt_buyer.network.json",
       "description": "Coordinates catering quote requests across vendor peers and verifies quotes deterministically.",
-      "tags": ["agentified-website", "trustreceipt"]
+      "tags": [
+        "agentified-website",
+        "trustreceipt"
+      ]
     }
   ],
   "llm_router": {

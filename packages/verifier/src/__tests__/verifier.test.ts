@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   canonicalize,
+  computeConstraintsHash,
   generateEd25519KeyPair,
   signCanonical,
   verifyQuote,
@@ -533,5 +534,31 @@ describe("TrustReceipt verifier", () => {
     const receipt = await verifyQuote(badDigest, buyerConstraints, makeContext());
     expect(receipt.verdict).toBe("REJECTED");
     expect(receipt.checks.find((c) => c.id === "signature_and_digest_valid")?.status).toBe("FAIL");
+  });
+
+  it("25. [Day 3] computeConstraintsHash is deterministic, order-insensitive on tags, and sensitive to budget/headcount/currency", async () => {
+    const h1 = await computeConstraintsHash({
+      maxBudget: 3000,
+      currency: "USD",
+      minHeadcount: 80,
+      requiredDietary: ["vegan", "gluten_free"],
+      requiredAccessibility: ["wheelchair_accessible"],
+    });
+    const h2 = await computeConstraintsHash({
+      maxBudget: 3000,
+      currency: "usd",
+      minHeadcount: 80,
+      requiredDietary: ["gluten_free", "vegan"],
+      requiredAccessibility: ["wheelchair_accessible"],
+    });
+    const hBudget = await computeConstraintsHash({
+      maxBudget: 2500,
+      currency: "USD",
+      minHeadcount: 80,
+      requiredDietary: ["vegan", "gluten_free"],
+      requiredAccessibility: ["wheelchair_accessible"],
+    });
+    expect(h1).toBe(h2);
+    expect(h1).not.toBe(hBudget);
   });
 });

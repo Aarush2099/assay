@@ -1,7 +1,7 @@
-import { verifyQuote } from "./verifier-bundle.js";
+import { computeConstraintsHash, verifyQuote } from "./verifier-bundle.js";
 
-export const DEFAULT_VENDOR_A_ORIGIN = "http://localhost:4101";
-export const DEFAULT_VENDOR_B_ORIGIN = "http://localhost:4102";
+export let DEFAULT_VENDOR_A_ORIGIN = "http://localhost:4101";
+export let DEFAULT_VENDOR_B_ORIGIN = "http://localhost:4102";
 
 export const VENDOR_B_MODES = [
   "tampered",
@@ -15,10 +15,34 @@ export const VENDOR_B_MODES = [
 
 /**
  * In-memory registry of verified TrustReceipts keyed by quoteId.
- * Only entries stored here with verdict === "VERIFIED" and unexpired timestamps
+ * Each entry binds the receipt to:
+ *   - constraintsHash (SHA-256 of canonical buyerConstraints used at verify time)
+ *   - expiresAt (quote expiration ISO timestamp)
+ * Only entries with verdict === "VERIFIED", unexpired, and matching constraintsHash
  * may pass acceptVerifiedOffer().
  */
 export const verifiedReceipts = new Map();
+
+let activeBuyerConstraints = null;
+
+export function setActiveConstraints(constraints) {
+  activeBuyerConstraints = constraints ? normalizeConstraints(constraints) : null;
+}
+
+export function normalizeConstraints(c) {
+  return {
+    maxBudget: Number(c?.maxBudget ?? 2500),
+    currency: String(c?.currency ?? "USD").toUpperCase(),
+    minHeadcount: Number(c?.minHeadcount ?? 80),
+    requiredDietary: Array.isArray(c?.requiredDietary)
+      ? c.requiredDietary
+      : ["vegan"],
+    requiredAccessibility: Array.isArray(c?.requiredAccessibility)
+      ? c.requiredAccessibility
+      : ["wheelchair_accessible"],
+    ...(c?.requestId ? { requestId: String(c.requestId) } : {}),
+  };
+}
 
 export async function fetchIssuerKeys(origin) {
   const url = `${origin.replace(/\/$/, "")}/.well-known/trustreceipt-keys.json`;
@@ -79,18 +103,9 @@ export async function verifyVendorQuote({
     quoteUrl = fetched.quoteUrl;
   }
 
-  const constraints = {
-    maxBudget: Number(buyerConstraints?.maxBudget ?? 2500),
-    currency: String(buyerConstraints?.currency ?? "USD").toUpperCase(),
-    minHeadcount: Number(buyerConstraints?.minHeadcount ?? 80),
-    requiredDietary: Array.isArray(buyerConstraints?.requiredDietary)
-      ? buyerConstraints.requiredDietary
-      : ["vegan"],
-    requiredAccessibility: Array.isArray(buyerConstraints?.requiredAccessibility)
-      ? buyerConstraints.requiredAccessibility
-      : ["wheelchair_accessible"],
-    ...(buyerConstraints?.requestId ? { requestId: buyerConstraints.requestId } : {}),
-  };
+  const constraints = normalizeConstraints(buyerConstraints);
+  setActiveConstraints(constraints);
+  const constraintsHash = await computeConstraintsHash(constraints);
 
   const receipt = await verifyQuote(quote, constraints, {
     nowIso,
@@ -108,6 +123,8 @@ export async function verifyVendorQuote({
     quoteUrl,
     quote,
     buyerConstraints: constraints,
+    constraintsHash,
+    expiresAt: quote?.expiresAt ?? null,
     receipt,
     verifiedAt: nowIso,
   };
@@ -123,7 +140,7 @@ export async function verifyVendorQuote({
   return record;
 }
 
-export function acceptVerifiedOffer(quoteId, nowMs = Date.now()) {
+export async function acceptVerifiedOffer(quoteId, currentConstraints = null, nowMs = Date.now()) {
   const record = verifiedReceipts.get(quoteId);
   if (!record || record.receipt.verdict !== "VERIFIED") {
     return {
@@ -134,19 +151,33 @@ export function acceptVerifiedOffer(quoteId, nowMs = Date.now()) {
         : `Quote "${quoteId}" has verdict "${record.receipt.verdict}", not "VERIFIED".`,
     };
   }
-  const expiresMs = Date.parse(record.quote?.expiresAt ?? "");
+  const expiresMs = Date.parse(record.expiresAt ?? record.quote?.expiresAt ?? "");
   if (Number.isNaN(expiresMs) || nowMs > expiresMs) {
     return {
       accepted: false,
       error: "ACCEPTANCE_BLOCKED_UNVERIFIED_OR_EXPIRED",
-      reason: `Quote "${quoteId}" is expired (${record.quote?.expiresAt ?? "missing"}).`,
+      reason: `Quote "${quoteId}" is expired (${record.expiresAt ?? "missing"}).`,
     };
   }
+
+  const effectiveConstraints = currentConstraints
+    ? normalizeConstraints(currentConstraints)
+    : activeBuyerConstraints ?? record.buyerConstraints;
+  const currentHash = await computeConstraintsHash(effectiveConstraints);
+  if (currentHash !== record.constraintsHash) {
+    return {
+      accepted: false,
+      error: "ACCEPTANCE_BLOCKED_CONSTRAINTS_CHANGED",
+      reason: `Active buyer constraints (${currentHash.slice(0, 12)}…) do not match the constraints bound to verified receipt (${record.constraintsHash.slice(0, 12)}…). Re-verify quote before accepting.`,
+    };
+  }
+
   return {
     accepted: true,
     quoteId,
     expectedOrigin: record.expectedOrigin,
     totalPrice: record.quote.offer.totalPrice,
+    constraintsHash: record.constraintsHash,
     receiptDigestSha256: record.receipt.receiptDigestSha256,
     acceptedAt: new Date(nowMs).toISOString(),
     status: "accepted_demo",
@@ -198,6 +229,7 @@ export function registerActions(actions) {
         quoteId: record.quoteId,
         expectedOrigin: record.expectedOrigin,
         verdict: record.receipt.verdict,
+        constraintsHash: record.constraintsHash,
         checks: record.receipt.checks,
         receiptDigestSha256: record.receipt.receiptDigestSha256,
         receipt: record.receipt,
@@ -207,16 +239,41 @@ export function registerActions(actions) {
 
   actions.register({
     name: "accept_verified_offer",
-    description: "Accept a verified catering offer. Irreversible; requires explicit user confirmation AND a stored VERIFIED, unexpired TrustReceipt.",
+    description: "Accept a verified catering offer. Irreversible; requires explicit user confirmation, a stored VERIFIED unexpired TrustReceipt, AND unchanged buyer constraints.",
     effect: "irreversible",
     inputSchema: {
       type: "object",
       properties: {
         quoteId: { type: "string", description: "ID of the verified quote to accept" },
+        maxBudget: { type: "number", description: "Current active max budget for stale-constraint check" },
+        currency: { type: "string", description: "Current active ISO 4217 currency" },
+        minHeadcount: { type: "integer", description: "Current active minimum headcount" },
+        requiredDietary: { type: "array", items: { type: "string" } },
+        requiredAccessibility: { type: "array", items: { type: "string" } },
+        requestId: { type: "string" },
       },
       required: ["quoteId"],
       additionalProperties: false,
     },
-    execute: async (args) => acceptVerifiedOffer(args.quoteId),
+    execute: async (args) => {
+      const hasOverride =
+        args?.maxBudget !== undefined ||
+        args?.currency !== undefined ||
+        args?.minHeadcount !== undefined ||
+        args?.requiredDietary !== undefined ||
+        args?.requiredAccessibility !== undefined ||
+        args?.requestId !== undefined;
+      const constraints = hasOverride
+        ? {
+            maxBudget: args.maxBudget ?? activeBuyerConstraints?.maxBudget ?? 2500,
+            currency: args.currency ?? activeBuyerConstraints?.currency ?? "USD",
+            minHeadcount: args.minHeadcount ?? activeBuyerConstraints?.minHeadcount ?? 80,
+            requiredDietary: args.requiredDietary ?? activeBuyerConstraints?.requiredDietary ?? ["vegan"],
+            requiredAccessibility: args.requiredAccessibility ?? activeBuyerConstraints?.requiredAccessibility ?? ["wheelchair_accessible"],
+            ...(args.requestId ? { requestId: args.requestId } : {}),
+          }
+        : null;
+      return acceptVerifiedOffer(args.quoteId, constraints);
+    },
   });
 }

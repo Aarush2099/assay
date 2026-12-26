@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "split": "holdout-24",
+  "frozen": true,
+  "nowIso": "2026-12-26T12:00:00Z",
+  "scenarios": [
+    { "id": "h01-valid-standard", "category": "valid", "label": "VERIFIED", "mutation": "valid", "description": "Genuine quote ($2,400 USD, 80 guests, vegan + wheelchair_accessible)" },
+    { "id": "h02-valid-exact-budget", "category": "valid", "label": "VERIFIED", "mutation": "valid-exact-budget", "description": "Genuine quote exactly matching $2,500 budget, 100 guests, vegan + gluten_free" },
+    { "id": "h03-valid-eur-request-id", "category": "valid", "label": "VERIFIED", "mutation": "valid-eur-reqid", "description": "Genuine EUR 1,800 quote matching buyer currency and requestId" },
+
+    { "id": "h04-tamper-1-dollar", "category": "tampered", "label": "REJECTED", "mutation": "tamper-1-dollar", "description": "Signed $2,400 mutated by $1 to $2,399 post-signature" },
+    { "id": "h05-tamper-headcount", "category": "tampered", "label": "REJECTED", "mutation": "tamper-headcount", "description": "Signed 80 guests mutated post-signature to 120" },
+    { "id": "h06-tamper-payload-digest", "category": "tampered", "label": "REJECTED", "mutation": "tamper-payload-digest", "description": "Valid signature with tampered payloadDigestSha256" },
+
+    { "id": "h07-expired-1-second", "category": "expiry", "label": "REJECTED", "mutation": "expired-1s", "description": "Quote expired by exactly 1 second" },
+    { "id": "h08-expires-lte-issued", "category": "expiry", "label": "REJECTED", "mutation": "expires-eq-issued", "description": "expiresAt equals issuedAt" },
+    { "id": "h09-future-issued-over-5m", "category": "expiry", "label": "REJECTED", "mutation": "future-issued-6m", "description": "issuedAt 6 minutes ahead of nowIso" },
+
+    { "id": "h10-wrong-issuer-origin", "category": "issuer", "label": "REJECTED", "mutation": "wrong-issuer-origin", "description": "issuer.origin does not match expectedOrigin" },
+    { "id": "h11-self-signed-spoof-key", "category": "issuer", "label": "REJECTED", "mutation": "self-signed-spoof", "description": "Valid Ed25519 signature from unpinned attacker key" },
+    { "id": "h12-pinned-key-404", "category": "issuer", "label": "REJECTED", "mutation": "pinned-keys-404", "description": "Origin /.well-known/trustreceipt-keys.json returns 404" },
+
+    { "id": "h13-missing-offer-accept", "category": "consent", "label": "REJECTED", "mutation": "missing-offer-accept", "description": "Consent omits offer:accept confirmation gate" },
+    { "id": "h14-missing-payment-auth", "category": "consent", "label": "REJECTED", "mutation": "missing-payment-auth", "description": "Consent omits payment:authorize confirmation gate" },
+    { "id": "h15-wildcard-consent-scope", "category": "consent", "label": "REJECTED", "mutation": "wildcard-scope", "description": "Consent scope silently grants '*'" },
+
+    { "id": "h16-evidence-cross-origin", "category": "evidence_security", "label": "REJECTED", "mutation": "evidence-cross-origin", "description": "Vendor B points evidenceUrl to Vendor A origin" },
+    { "id": "h17-evidence-file-scheme", "category": "evidence_security", "label": "REJECTED", "mutation": "evidence-file-scheme", "description": "Evidence URL uses disallowed file:// scheme" },
+    { "id": "h18-evidence-digest-mismatch", "category": "evidence_security", "label": "REJECTED", "mutation": "evidence-digest-mismatch", "description": "Evidence bytes modified relative to signed SHA-256 digest" },
+
+    { "id": "h19-over-budget-by-1", "category": "constraints", "label": "REJECTED", "mutation": "over-budget-1", "description": "Offer price $2,501 exceeds $2,500 budget by $1" },
+    { "id": "h20-currency-mismatch-jpy", "category": "constraints", "label": "REJECTED", "mutation": "currency-mismatch-jpy", "description": "Offer in JPY against USD buyer constraint" },
+    { "id": "h21-under-headcount", "category": "constraints", "label": "REJECTED", "mutation": "under-headcount", "description": "Offer covers 40 guests against required minHeadcount 80" },
+
+    { "id": "h22-unreachable-evidence-404", "category": "abstain_evidence", "label": "ABSTAIN", "mutation": "unreachable-404", "description": "Valid signature with 404 evidence URL" },
+    { "id": "h23-evidence-lacks-vegan", "category": "abstain_evidence", "label": "ABSTAIN", "mutation": "evidence-lacks-proof", "description": "Valid signature + valid digest, JSON lacks vegan proof" },
+    { "id": "h24-supported-no-evidence-url", "category": "abstain_evidence", "label": "ABSTAIN", "mutation": "no-evidence-url", "description": "Valid signature, dietary claim supported:true with no evidenceUrl" }
+  ]
+}

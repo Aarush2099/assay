@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "split": "dev-12",
+  "nowIso": "2026-12-26T12:00:00Z",
+  "scenarios": [
+    { "id": "d01-valid-baseline", "category": "valid", "label": "VERIFIED", "mutation": "valid", "description": "Standard valid signed quote with vegan + wheelchair_accessible evidence" },
+    { "id": "d02-valid-key-reorder", "category": "valid", "label": "VERIFIED", "mutation": "valid-reordered-keys", "description": "Valid signed quote with JSON object keys reordered (JCS invariance)" },
+    { "id": "d03-tamper-price-plus-reorder", "category": "tampered", "label": "REJECTED", "mutation": "tamper-price-reordered", "description": "Keys reordered AND price mutated by $1 post-signature" },
+    { "id": "d04-expired-1h", "category": "expiry", "label": "REJECTED", "mutation": "expired-1h", "description": "Quote expired 1 hour before nowIso" },
+    { "id": "d05-spoofed-self-key", "category": "issuer", "label": "REJECTED", "mutation": "self-signed-spoof", "description": "Valid Ed25519 signature using unpinned attacker key" },
+    { "id": "d06-missing-offer-accept", "category": "consent", "label": "REJECTED", "mutation": "missing-offer-accept", "description": "Consent omits offer:accept confirmation gate" },
+    { "id": "d07-evidence-metadata-ip", "category": "evidence_security", "label": "REJECTED", "mutation": "evidence-metadata-ip", "description": "Evidence URL targets cloud metadata IP 169.254.169.254" },
+    { "id": "d08-over-budget", "category": "constraints", "label": "REJECTED", "mutation": "over-budget", "description": "Offer price exceeds buyer maxBudget" },
+    { "id": "d09-request-id-mismatch", "category": "constraints", "label": "REJECTED", "mutation": "request-id-mismatch", "description": "Quote requestId does not match buyer requestId" },
+    { "id": "d10-unsupported-dietary", "category": "constraints", "label": "REJECTED", "mutation": "unsupported-dietary", "description": "Required vegan tag marked supported: false" },
+    { "id": "d11-unreachable-evidence", "category": "abstain_evidence", "label": "ABSTAIN", "mutation": "unreachable-404", "description": "Valid signature with 404 evidence URL" },
+    { "id": "d12-evidence-missing-tag", "category": "abstain_evidence", "label": "ABSTAIN", "mutation": "evidence-lacks-proof", "description": "Valid signature + valid digest, JSON evidence does not affirm vegan" }
+  ]
+}
