@@ -2,8 +2,8 @@
   "version": 1,
   "networks": {
     "trustreceipt_buyer": {
-      "vendor_a": "http://localhost:4101/vendor_a_catering",
-      "vendor_b": "http://localhost:4102/vendor_b_catering"
+      "vendor_a": "https://trustreceipt-vendor-a.pages.dev/vendor_a_catering",
+      "vendor_b": "https://trustreceipt-vendor-b.pages.dev/vendor_b_catering"
     }
   }
 }

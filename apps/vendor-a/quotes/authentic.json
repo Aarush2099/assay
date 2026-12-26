@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "quoteId": "va-authentic-2026-001",
   "issuer": {
-    "origin": "http://localhost:4101",
+    "origin": "https://trustreceipt-vendor-a.pages.dev",
     "agentId": "vendor-a-catering",
     "publicKeyJwk": {
       "kty": "OKP",
@@ -22,7 +22,7 @@
       {
         "tag": "vegan",
         "supported": true,
-        "evidenceUrl": "http://localhost:4101/evidence/menu-2026.json#vegan",
+        "evidenceUrl": "https://trustreceipt-vendor-a.pages.dev/evidence/menu-2026.json#vegan",
         "evidenceDigestSha256": "nV3SImAjXx5a7P7gyNWQtUkCLP53gLOWdvgFO3ZgDQY"
       }
     ],
@@ -30,7 +30,7 @@
       {
         "tag": "wheelchair_accessible",
         "supported": true,
-        "evidenceUrl": "http://localhost:4101/evidence/venue-access.json",
+        "evidenceUrl": "https://trustreceipt-vendor-a.pages.dev/evidence/venue-access.json",
         "evidenceDigestSha256": "4PzA-gTRQ9HBjeTGQ9IX7Hxn2R6dXZHV6y1NH_t4drA"
       }
     ]
@@ -47,8 +47,8 @@
   },
   "integrity": {
     "canonicalization": "JCS-RFC8785",
-    "payloadDigestSha256": "XaKR7f_K-t-wM32Lq2nSO0A_CdPVofQIpJNFqTl6JEw",
+    "payloadDigestSha256": "Wej8kdZeM-AiCed23ni_Wh7BgH4yf-c7XyIxhK4o2NA",
     "signatureAlg": "Ed25519",
-    "signatureBase64Url": "2t7TM9nH7KAzc9dg_kKOhl2ZXl0-XjpoElvIyx1-41u0t-htxgYk32L-va5_ACxafy_6OtXzI7R4SXlh1bAgCQ"
+    "signatureBase64Url": "3SxzGahR9vdtd37VFrtlWRXg2keSIusgqNzvmAJMhWfNMtvZgOZqlij_EU2RivqwShff6o2GGThgHJHfqHbjCA"
   }
 }

@@ -3,7 +3,7 @@
   "keys": [
     {
       "kid": "vendor-a-2026-1",
-      "origin": "http://localhost:4101",
+      "origin": "https://trustreceipt-vendor-a.pages.dev",
       "publicKeyJwk": {
         "kty": "OKP",
         "crv": "Ed25519",

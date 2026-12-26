@@ -29,8 +29,8 @@
       "tools": [
         "quote_verifier_agent",
         "website_accept_verified_offer",
-        "http://localhost:4101/vendor_a_catering",
-        "http://localhost:4102/vendor_b_catering"
+        "https://trustreceipt-vendor-a.pages.dev/vendor_a_catering",
+        "https://trustreceipt-vendor-b.pages.dev/vendor_b_catering"
       ]
     },
     {

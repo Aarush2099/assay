@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "quoteId": "vb-tampered-2026-001",
   "issuer": {
-    "origin": "http://localhost:4102",
+    "origin": "https://trustreceipt-vendor-b.pages.dev",
     "agentId": "vendor-b-catering",
     "publicKeyJwk": {
       "kty": "OKP",
@@ -22,7 +22,7 @@
       {
         "tag": "vegan",
         "supported": true,
-        "evidenceUrl": "http://localhost:4102/evidence/menu-2026.json#vegan",
+        "evidenceUrl": "https://trustreceipt-vendor-b.pages.dev/evidence/menu-2026.json#vegan",
         "evidenceDigestSha256": "nAXGOILGbI7JY1M7Btq_k1Hk9L6o2-JCcIY7paqA9uo"
       }
     ],
@@ -30,7 +30,7 @@
       {
         "tag": "wheelchair_accessible",
         "supported": true,
-        "evidenceUrl": "http://localhost:4102/evidence/venue-access.json",
+        "evidenceUrl": "https://trustreceipt-vendor-b.pages.dev/evidence/venue-access.json",
         "evidenceDigestSha256": "3QIotgCjuKulCaUnHzKyLW0IlU52dTfAviF_Tp3gTqs"
       }
     ]
@@ -47,8 +47,8 @@
   },
   "integrity": {
     "canonicalization": "JCS-RFC8785",
-    "payloadDigestSha256": "nhj22FiP-roVsPo3upIc3NtdKpX2ypooiFgvkbwdRYQ",
+    "payloadDigestSha256": "8r8ATkpmAr7TVPMEKye1beNC4KBRSOmIamovxZuZ6Gs",
     "signatureAlg": "Ed25519",
-    "signatureBase64Url": "UvoTbALR915yaUbD9YDBz9_YJBg7_JZJAKQnx2aps7ZnjNmErjPXNmCvKcWTPH5tl_tX6PdMYUsNezy9kxDWAA"
+    "signatureBase64Url": "CrI5fKvBOLtCRTSShcQLby-vQ7jzLY-gZUynaeWLVruVJEsCfFi9R2NjYJ_NVPYY9jmDAWycYws02tFIR_QeAw"
   }
 }
