@@ -68,6 +68,8 @@ node scripts/run-conformance.mjs --local-site --chrome "C:\Program Files (x86)\M
 
 ## Multi-Origin Public HTTPS Deployment (`S2 site.https = PASS`)
 
+See [public deployment verification](docs/DEPLOYMENT_VERIFICATION.md) for the measured conformance results and deployed asset provenance.
+
 Public demo: [Buyer / Comparison Desk](https://trustreceipt-buyer.pages.dev/) | [Vendor A](https://trustreceipt-vendor-a.pages.dev/) | [Vendor B](https://trustreceipt-vendor-b.pages.dev/). The deterministic comparison desk needs no API key; live model chat uses a visitor-provided key.
 
 Each app (`apps/buyer`, `apps/vendor-a`, `apps/vendor-b`) includes `_headers` (Cloudflare Pages / Netlify) and `vercel.json` (Vercel) so all public agentic, key-pinning, quote, and evidence JSON files serve with `Access-Control-Allow-Origin: *`.
