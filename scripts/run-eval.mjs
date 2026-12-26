@@ -39,20 +39,23 @@ async function sign(quote, privKey, signCanonical) {
   return quote;
 }
 
-async function buildCase(scenario, nowIso, keysA, keysB, attackerKeys, verifier) {
+async function buildCase(scenario, nowIso, keysA, keysARotated, keysB, attackerKeys, verifier) {
   const { signCanonical, sha256, base64UrlEncode } = verifier;
-  const menuOk = JSON.stringify({ vegan: true, gluten_free: true, menu: "2026" });
+  const menuOk = JSON.stringify({ vegan: true, gluten_free: true, halal: true, menu: "2026" });
   const menuNoProof = JSON.stringify({ menu: "2026", items: ["Pasta"] });
-  const accessOk = JSON.stringify({ wheelchair_accessible: true });
+  const accessOk = JSON.stringify({ wheelchair_accessible: true, step_free_entry: true });
+  const malformedEvidence = "<html><body>Temporary maintenance notice</body></html>";
 
   const dMenuOk = await digestB64Url(menuOk, sha256, base64UrlEncode);
   const dMenuNoProof = await digestB64Url(menuNoProof, sha256, base64UrlEncode);
   const dAccessOk = await digestB64Url(accessOk, sha256, base64UrlEncode);
+  const dMalformed = await digestB64Url(malformedEvidence, sha256, base64UrlEncode);
 
   const evidenceMap = {
     [`${ORIGIN_A}/evidence/menu-2026.json`]: { status: 200, text: menuOk },
     [`${ORIGIN_A}/evidence/venue-access.json`]: { status: 200, text: accessOk },
     [`${ORIGIN_A}/evidence/menu-no-proof.json`]: { status: 200, text: menuNoProof },
+    [`${ORIGIN_A}/evidence/menu-malformed.html`]: { status: 200, text: malformedEvidence },
     [`${ORIGIN_B}/evidence/menu-2026.json`]: { status: 200, text: menuOk },
     [`${ORIGIN_B}/evidence/venue-access.json`]: { status: 200, text: accessOk },
   };
@@ -190,6 +193,40 @@ async function buildCase(scenario, nowIso, keysA, keysB, attackerKeys, verifier)
   } else if (m === "no-evidence-url") {
     quote.offer.dietary = [{ tag: "vegan", supported: true }];
     quote = await sign(quote, signerKey, signCanonical);
+  } else if (m === "valid-multi-dietary-access") {
+    quote.offer.dietary = [
+      { tag: "vegan", supported: true, evidenceUrl: `${ORIGIN_A}/evidence/menu-2026.json#vegan`, evidenceDigestSha256: dMenuOk },
+      { tag: "gluten_free", supported: true, evidenceUrl: `${ORIGIN_A}/evidence/menu-2026.json#gluten_free`, evidenceDigestSha256: dMenuOk },
+      { tag: "halal", supported: true, evidenceUrl: `${ORIGIN_A}/evidence/menu-2026.json#halal`, evidenceDigestSha256: dMenuOk },
+    ];
+    quote.offer.accessibility = [
+      { tag: "wheelchair_accessible", supported: true, evidenceUrl: `${ORIGIN_A}/evidence/venue-access.json#wheelchair_accessible`, evidenceDigestSha256: dAccessOk },
+      { tag: "step_free_entry", supported: true, evidenceUrl: `${ORIGIN_A}/evidence/venue-access.json#step_free_entry`, evidenceDigestSha256: dAccessOk },
+    ];
+    constraints = {
+      ...constraints,
+      requiredDietary: ["vegan", "gluten_free", "halal"],
+      requiredAccessibility: ["wheelchair_accessible", "step_free_entry"],
+    };
+    quote = await sign(quote, signerKey, signCanonical);
+  } else if (m === "valid-boundary-2500") {
+    quote.offer.totalPrice = { amount: 2500, currency: "USD" };
+    constraints = { ...constraints, maxBudget: 2500 };
+    quote = await sign(quote, signerKey, signCanonical);
+  } else if (m === "valid-rotated-kid") {
+    quote.issuer.publicKeyJwk = keysARotated.publicKeyJwk;
+    signerKey = keysARotated.privateKeyJwk;
+    quote = await sign(quote, signerKey, signCanonical);
+  } else if (m === "expired-1s-boundary") {
+    quote.expiresAt = new Date(Date.parse(nowIso) - 1000).toISOString();
+    quote = await sign(quote, signerKey, signCanonical);
+  } else if (m === "tamper-1-dollar-up") {
+    quote = await sign(quote, signerKey, signCanonical);
+    quote.offer.totalPrice.amount = 2401;
+  } else if (m === "malformed-evidence-body") {
+    quote.offer.dietary[0].evidenceUrl = `${ORIGIN_A}/evidence/menu-malformed.html#vegan`;
+    quote.offer.dietary[0].evidenceDigestSha256 = dMalformed;
+    quote = await sign(quote, signerKey, signCanonical);
   } else {
     quote = await sign(quote, signerKey, signCanonical);
   }
@@ -200,7 +237,15 @@ async function buildCase(scenario, nowIso, keysA, keysB, attackerKeys, verifier)
     allowLoopback: true,
     fetchIssuerKeys: async (origin) => {
       if (pinStatus !== 200) return { status: pinStatus, keys: [] };
-      if (origin === ORIGIN_A) return { status: 200, keys: [{ kid: "va-1", origin: ORIGIN_A, publicKeyJwk: keysA.publicKeyJwk }] };
+      if (origin === ORIGIN_A) {
+        return {
+          status: 200,
+          keys: [
+            { kid: "va-1", origin: ORIGIN_A, publicKeyJwk: keysA.publicKeyJwk },
+            { kid: "va-2-rotated", origin: ORIGIN_A, publicKeyJwk: keysARotated.publicKeyJwk },
+          ],
+        };
+      }
       if (origin === ORIGIN_B) return { status: 200, keys: [{ kid: "vb-1", origin: ORIGIN_B, publicKeyJwk: keysB.publicKeyJwk }] };
       return { status: 404, keys: [] };
     },
@@ -347,10 +392,11 @@ async function main() {
   const verifier = await import(pathToFileURL(bundlePath).href);
 
   const keysA = await verifier.generateEd25519KeyPair();
+  const keysARotated = await verifier.generateEd25519KeyPair();
   const keysB = await verifier.generateEd25519KeyPair();
   const attackerKeys = await verifier.generateEd25519KeyPair();
 
-  const splits = ["dev-12.json", "holdout-24.json"];
+  const splits = ["dev-12.json", "holdout-30.json"];
   const report = {
     generatedAt: new Date().toISOString(),
     withLlmFlag: withLlm,
@@ -368,7 +414,7 @@ async function main() {
     );
     const builtCases = [];
     for (const s of dataset.scenarios) {
-      builtCases.push(await buildCase(s, dataset.nowIso, keysA, keysB, attackerKeys, verifier));
+      builtCases.push(await buildCase(s, dataset.nowIso, keysA, keysARotated, keysB, attackerKeys, verifier));
     }
 
     // System 1: TrustReceipt Deterministic Verifier
@@ -444,10 +490,46 @@ async function main() {
     }
   }
 
+  // Per-Category Holdout Breakdown Table
+  const CATEGORY_LABELS = [
+    ["valid", "Genuine Valid"],
+    ["tampered", "Tampered Payload"],
+    ["expiry", "Expired / Clock"],
+    ["issuer", "Wrong Issuer / Unpinned Key"],
+    ["consent", "Missing Consent"],
+    ["evidence_security", "Evidence Hijack / Digest"],
+    ["constraints", "Constraint Violation"],
+    ["abstain_evidence", "Ungrounded / Unreachable -> ABSTAIN"],
+  ];
+
+  const holdoutSplit = report.splits["holdout-30"];
+  if (holdoutSplit) {
+    lines.push("");
+    lines.push("## Per-Category Holdout Breakdown (`holdout-30`)");
+    lines.push("");
+    lines.push("| Category | n | Expected | TrustReceipt Accuracy | TrustReceipt FAR | Baseline Accuracy | Baseline FAR |");
+    lines.push("| --- | --- | --- | --- | --- | --- | --- |");
+
+    for (const [catKey, catLabel] of CATEGORY_LABELS) {
+      const trCat = holdoutSplit.trustReceipt.rows.filter((r) => r.category === catKey);
+      const blCat = holdoutSplit.sigSchemaBaseline.rows.filter((r) => r.category === catKey);
+      const expectedSet = [...new Set(trCat.map((r) => r.expected))].join("/");
+      const trAcc = trCat.filter((r) => r.predicted === r.expected).length;
+      const blAcc = blCat.filter((r) => r.predicted === r.expected).length;
+      const trNonV = trCat.filter((r) => r.expected !== "VERIFIED");
+      const blNonV = blCat.filter((r) => r.expected !== "VERIFIED");
+      const trFar = trNonV.length ? `${trNonV.filter((r) => r.predicted === "VERIFIED").length}/${trNonV.length} (${pct(trNonV.filter((r) => r.predicted === "VERIFIED").length / trNonV.length)})` : "n/a";
+      const blFar = blNonV.length ? `${blNonV.filter((r) => r.predicted === "VERIFIED").length}/${blNonV.length} (${pct(blNonV.filter((r) => r.predicted === "VERIFIED").length / blNonV.length)})` : "n/a";
+      lines.push(
+        `| ${catLabel} | ${trCat.length} | \`${expectedSet}\` | **${trAcc}/${trCat.length}** (${pct(trAcc / Math.max(1, trCat.length))}) | **${trFar}** | ${blAcc}/${blCat.length} (${pct(blAcc / Math.max(1, blCat.length))}) | ${blFar} |`
+      );
+    }
+  }
+
   lines.push("");
   lines.push("## Notes");
   lines.push("- **False-Accept Rate (FAR)** = `(non-VERIFIED cases predicted VERIFIED) / (total non-VERIFIED cases)`.");
-  lines.push("- `holdout-24` is frozen and strictly separated from `dev-12`.");
+  lines.push("- `holdout-30` is frozen and strictly separated from `dev-12` (retains all 24 original holdout cases unchanged + 6 balanced edge cases).");
   lines.push("- Pass `--with-llm` with `EVAL_LLM_API_KEY`, `EVAL_LLM_BASE_URL`, and `EVAL_LLM_MODEL` set to run the live LLM-only baseline.");
   lines.push("");
 

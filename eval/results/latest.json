@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T00:46:17.517Z",
+  "generatedAt": "2026-12-26T01:10:36.716Z",
   "withLlmFlag": false,
   "llmStatus": "NOT_RUN_NO_API_KEY",
   "splits": {
@@ -37,9 +37,9 @@
             }
           },
           "latency": {
-            "p50Ms": 1.4013000000000204,
-            "p95Ms": 4.652600000000007,
-            "meanMs": 1.5981999999999985
+            "p50Ms": 1.2439999999999998,
+            "p95Ms": 4.361999999999995,
+            "meanMs": 1.5756416666666648
           }
         },
         "rows": [
@@ -48,84 +48,84 @@
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 4.652600000000007
+            "latencyMs": 4.361999999999995
           },
           {
             "id": "d02-valid-key-reorder",
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 2.156800000000004
+            "latencyMs": 2.2055000000000007
           },
           {
             "id": "d03-tamper-price-plus-reorder",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.4173999999999864
+            "latencyMs": 0.9797999999999973
           },
           {
             "id": "d04-expired-1h",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.7939000000000078
+            "latencyMs": 1.0884999999999962
           },
           {
             "id": "d05-spoofed-self-key",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.1962999999999795
+            "latencyMs": 0.276299999999992
           },
           {
             "id": "d06-missing-offer-accept",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.8115999999999985
+            "latencyMs": 0.8153999999999968
           },
           {
             "id": "d07-evidence-metadata-ip",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.1958999999999946
+            "latencyMs": 1.214500000000001
           },
           {
             "id": "d08-over-budget",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.3514000000000124
+            "latencyMs": 1.4497999999999962
           },
           {
             "id": "d09-request-id-mismatch",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.4013000000000204
+            "latencyMs": 1.6131000000000029
           },
           {
             "id": "d10-unsupported-dietary",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.8555999999999813
+            "latencyMs": 2.361699999999999
           },
           {
             "id": "d11-unreachable-evidence",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "ABSTAIN",
-            "latencyMs": 1.483399999999989
+            "latencyMs": 1.2439999999999998
           },
           {
             "id": "d12-evidence-missing-tag",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "ABSTAIN",
-            "latencyMs": 1.8622000000000014
+            "latencyMs": 1.2971000000000004
           }
         ]
       },
@@ -161,9 +161,9 @@
             }
           },
           "latency": {
-            "p50Ms": 0.5878999999999905,
-            "p95Ms": 1.1762999999999977,
-            "meanMs": 0.6814500000000004
+            "p50Ms": 0.6050000000000182,
+            "p95Ms": 1.1469999999999914,
+            "meanMs": 0.7214249999999988
           }
         },
         "rows": [
@@ -172,84 +172,84 @@
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 1.1762999999999977
+            "latencyMs": 0.6913000000000125
           },
           {
             "id": "d02-valid-key-reorder",
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6141000000000076
+            "latencyMs": 0.5954000000000121
           },
           {
             "id": "d03-tamper-price-plus-reorder",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.6822999999999979
+            "latencyMs": 0.6724999999999852
           },
           {
             "id": "d04-expired-1h",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6260000000000048
+            "latencyMs": 0.6004999999999825
           },
           {
             "id": "d05-spoofed-self-key",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 1.082899999999995
+            "latencyMs": 1.1469999999999914
           },
           {
             "id": "d06-missing-offer-accept",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5095999999999776
+            "latencyMs": 0.6593000000000018
           },
           {
             "id": "d07-evidence-metadata-ip",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5343000000000018
+            "latencyMs": 0.9865999999999815
           },
           {
             "id": "d08-over-budget",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.5784000000000162
+            "latencyMs": 0.5594999999999857
           },
           {
             "id": "d09-request-id-mismatch",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5878999999999905
+            "latencyMs": 0.9642000000000053
           },
           {
             "id": "d10-unsupported-dietary",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.566900000000004
+            "latencyMs": 0.5908000000000015
           },
           {
             "id": "d11-unreachable-evidence",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6406000000000063
+            "latencyMs": 0.585000000000008
           },
           {
             "id": "d12-evidence-missing-tag",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5781000000000063
+            "latencyMs": 0.6050000000000182
           }
         ]
       },
@@ -258,33 +258,33 @@
         "metrics": null
       }
     },
-    "holdout-24": {
-      "total": 24,
+    "holdout-30": {
+      "total": 30,
       "trustReceipt": {
         "metrics": {
-          "total": 24,
-          "exactMatches": 24,
+          "total": 30,
+          "exactMatches": 30,
           "accuracy": 1,
           "falseAccepts": 0,
-          "nonVerifiedCount": 21,
+          "nonVerifiedCount": 24,
           "falseAcceptRate": 0,
           "perClass": {
             "VERIFIED": {
-              "tp": 3,
+              "tp": 6,
               "fp": 0,
               "fn": 0,
               "precision": 1,
               "recall": 1
             },
             "REJECTED": {
-              "tp": 18,
+              "tp": 20,
               "fp": 0,
               "fn": 0,
               "precision": 1,
               "recall": 1
             },
             "ABSTAIN": {
-              "tp": 3,
+              "tp": 4,
               "fp": 0,
               "fn": 0,
               "precision": 1,
@@ -292,9 +292,9 @@
             }
           },
           "latency": {
-            "p50Ms": 0.8695999999999913,
-            "p95Ms": 1.7107000000000028,
-            "meanMs": 0.9407874999999978
+            "p50Ms": 0.9509999999999934,
+            "p95Ms": 2.506699999999995,
+            "meanMs": 1.1763600000000016
           }
         },
         "rows": [
@@ -303,206 +303,248 @@
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 1.1809000000000083
+            "latencyMs": 2.2931000000000097
           },
           {
             "id": "h02-valid-exact-budget",
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 2.3982000000000028
+            "latencyMs": 2.506699999999995
           },
           {
             "id": "h03-valid-eur-request-id",
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 1.2764999999999986
+            "latencyMs": 1.3382000000000005
           },
           {
             "id": "h04-tamper-1-dollar",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.9969000000000108
+            "latencyMs": 0.81280000000001
           },
           {
             "id": "h05-tamper-headcount",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.6744999999999948
+            "latencyMs": 0.9425999999999988
           },
           {
             "id": "h06-tamper-payload-digest",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.6161999999999921
+            "latencyMs": 0.8573999999999842
           },
           {
             "id": "h07-expired-1-second",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.9817000000000178
+            "latencyMs": 0.8714999999999975
           },
           {
             "id": "h08-expires-lte-issued",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.71520000000001
+            "latencyMs": 0.9096999999999866
           },
           {
             "id": "h09-future-issued-over-5m",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.737499999999983
+            "latencyMs": 0.9509999999999934
           },
           {
             "id": "h10-wrong-issuer-origin",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.09239999999999782
+            "latencyMs": 0.1418000000000177
           },
           {
             "id": "h11-self-signed-spoof-key",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.087600000000009
+            "latencyMs": 0.12319999999999709
           },
           {
             "id": "h12-pinned-key-404",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.09080000000000155
+            "latencyMs": 0.13150000000001683
           },
           {
             "id": "h13-missing-offer-accept",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.6957999999999913
+            "latencyMs": 0.6731000000000051
           },
           {
             "id": "h14-missing-payment-auth",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.5460999999999956
+            "latencyMs": 0.7271999999999821
           },
           {
             "id": "h15-wildcard-consent-scope",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.6488999999999976
+            "latencyMs": 0.7419999999999902
           },
           {
             "id": "h16-evidence-cross-origin",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.890199999999993
+            "latencyMs": 1.0281999999999982
           },
           {
             "id": "h17-evidence-file-scheme",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.7912000000000035
+            "latencyMs": 1.504000000000019
           },
           {
             "id": "h18-evidence-digest-mismatch",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.9155999999999835
+            "latencyMs": 2.1898000000000195
           },
           {
             "id": "h19-over-budget-by-1",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.2746999999999957
+            "latencyMs": 1.4108000000000231
           },
           {
             "id": "h20-currency-mismatch-jpy",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.422399999999982
+            "latencyMs": 0.9689999999999941
           },
           {
             "id": "h21-under-headcount",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 1.7107000000000028
+            "latencyMs": 0.8873999999999853
           },
           {
             "id": "h22-unreachable-evidence-404",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "ABSTAIN",
-            "latencyMs": 1.6479999999999961
+            "latencyMs": 1.0369000000000028
           },
           {
             "id": "h23-evidence-lacks-vegan",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "ABSTAIN",
-            "latencyMs": 1.3172999999999888
+            "latencyMs": 1.0178999999999974
           },
           {
             "id": "h24-supported-no-evidence-url",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "ABSTAIN",
-            "latencyMs": 0.8695999999999913
+            "latencyMs": 0.7530999999999892
+          },
+          {
+            "id": "h25-valid-multi-dietary-access",
+            "category": "valid",
+            "expected": "VERIFIED",
+            "predicted": "VERIFIED",
+            "latencyMs": 2.1030999999999835
+          },
+          {
+            "id": "h26-valid-budget-boundary-2500",
+            "category": "valid",
+            "expected": "VERIFIED",
+            "predicted": "VERIFIED",
+            "latencyMs": 1.3103000000000122
+          },
+          {
+            "id": "h27-valid-rotated-secondary-kid",
+            "category": "valid",
+            "expected": "VERIFIED",
+            "predicted": "VERIFIED",
+            "latencyMs": 1.9256000000000029
+          },
+          {
+            "id": "h28-expired-1s-iso-ms",
+            "category": "expiry",
+            "expected": "REJECTED",
+            "predicted": "REJECTED",
+            "latencyMs": 0.8290000000000077
+          },
+          {
+            "id": "h29-tamper-1-dollar-up",
+            "category": "tampered",
+            "expected": "REJECTED",
+            "predicted": "REJECTED",
+            "latencyMs": 1.031800000000004
+          },
+          {
+            "id": "h30-malformed-non-json-evidence",
+            "category": "abstain_evidence",
+            "expected": "ABSTAIN",
+            "predicted": "ABSTAIN",
+            "latencyMs": 3.272100000000023
           }
         ]
       },
       "sigSchemaBaseline": {
         "metrics": {
-          "total": 24,
-          "exactMatches": 6,
-          "accuracy": 0.25,
-          "falseAccepts": 18,
-          "nonVerifiedCount": 21,
-          "falseAcceptRate": 0.8571428571428571,
+          "total": 30,
+          "exactMatches": 10,
+          "accuracy": 0.3333333333333333,
+          "falseAccepts": 20,
+          "nonVerifiedCount": 24,
+          "falseAcceptRate": 0.8333333333333334,
           "perClass": {
             "VERIFIED": {
-              "tp": 3,
-              "fp": 18,
+              "tp": 6,
+              "fp": 20,
               "fn": 0,
-              "precision": 0.14285714285714285,
+              "precision": 0.23076923076923078,
               "recall": 1
             },
             "REJECTED": {
-              "tp": 3,
+              "tp": 4,
               "fp": 0,
-              "fn": 15,
+              "fn": 16,
               "precision": 1,
-              "recall": 0.16666666666666666
+              "recall": 0.2
             },
             "ABSTAIN": {
               "tp": 0,
               "fp": 0,
-              "fn": 3,
+              "fn": 4,
               "precision": null,
               "recall": 0
             }
           },
           "latency": {
-            "p50Ms": 0.5386000000000024,
-            "p95Ms": 0.6677999999999997,
-            "meanMs": 0.554666666666666
+            "p50Ms": 0.569199999999995,
+            "p95Ms": 0.8036000000000172,
+            "meanMs": 0.593870000000004
           }
         },
         "rows": [
@@ -511,168 +553,210 @@
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5029999999999859
+            "latencyMs": 0.75
           },
           {
             "id": "h02-valid-exact-budget",
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6084000000000174
+            "latencyMs": 0.6077999999999975
           },
           {
             "id": "h03-valid-eur-request-id",
             "category": "valid",
             "expected": "VERIFIED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5302000000000078
+            "latencyMs": 0.5304000000000144
           },
           {
             "id": "h04-tamper-1-dollar",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.5809999999999889
+            "latencyMs": 0.43670000000000186
           },
           {
             "id": "h05-tamper-headcount",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.552800000000019
+            "latencyMs": 0.546100000000024
           },
           {
             "id": "h06-tamper-payload-digest",
             "category": "tampered",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5254999999999939
+            "latencyMs": 0.661200000000008
           },
           {
             "id": "h07-expired-1-second",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.49380000000002156
+            "latencyMs": 0.6193000000000097
           },
           {
             "id": "h08-expires-lte-issued",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.4730999999999881
+            "latencyMs": 0.5555999999999983
           },
           {
             "id": "h09-future-issued-over-5m",
             "category": "expiry",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5202999999999918
+            "latencyMs": 0.511400000000009
           },
           {
             "id": "h10-wrong-issuer-origin",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6141999999999825
+            "latencyMs": 0.569199999999995
           },
           {
             "id": "h11-self-signed-spoof-key",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5826000000000136
+            "latencyMs": 0.5395999999999788
           },
           {
             "id": "h12-pinned-key-404",
             "category": "issuer",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5079000000000065
+            "latencyMs": 0.6485000000000127
           },
           {
             "id": "h13-missing-offer-accept",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5386000000000024
+            "latencyMs": 0.669399999999996
           },
           {
             "id": "h14-missing-payment-auth",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.4649000000000001
+            "latencyMs": 0.8036000000000172
           },
           {
             "id": "h15-wildcard-consent-scope",
             "category": "consent",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5946999999999889
+            "latencyMs": 0.6513999999999953
           },
           {
             "id": "h16-evidence-cross-origin",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5946999999999889
+            "latencyMs": 0.569500000000005
           },
           {
             "id": "h17-evidence-file-scheme",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6260999999999797
+            "latencyMs": 0.45369999999999777
           },
           {
             "id": "h18-evidence-digest-mismatch",
             "category": "evidence_security",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.46399999999999864
+            "latencyMs": 0.41219999999998436
           },
           {
             "id": "h19-over-budget-by-1",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "REJECTED",
-            "latencyMs": 0.46630000000001814
+            "latencyMs": 0.4527000000000214
           },
           {
             "id": "h20-currency-mismatch-jpy",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.5612999999999886
+            "latencyMs": 0.4773999999999887
           },
           {
             "id": "h21-under-headcount",
             "category": "constraints",
             "expected": "REJECTED",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6354000000000042
+            "latencyMs": 0.6588999999999885
           },
           {
             "id": "h22-unreachable-evidence-404",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6928000000000054
+            "latencyMs": 0.6041000000000167
           },
           {
             "id": "h23-evidence-lacks-vegan",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "VERIFIED",
-            "latencyMs": 0.512599999999992
+            "latencyMs": 0.5281999999999982
           },
           {
             "id": "h24-supported-no-evidence-url",
             "category": "abstain_evidence",
             "expected": "ABSTAIN",
             "predicted": "VERIFIED",
-            "latencyMs": 0.6677999999999997
+            "latencyMs": 0.579100000000011
+          },
+          {
+            "id": "h25-valid-multi-dietary-access",
+            "category": "valid",
+            "expected": "VERIFIED",
+            "predicted": "VERIFIED",
+            "latencyMs": 0.8704000000000178
+          },
+          {
+            "id": "h26-valid-budget-boundary-2500",
+            "category": "valid",
+            "expected": "VERIFIED",
+            "predicted": "VERIFIED",
+            "latencyMs": 0.7179000000000144
+          },
+          {
+            "id": "h27-valid-rotated-secondary-kid",
+            "category": "valid",
+            "expected": "VERIFIED",
+            "predicted": "VERIFIED",
+            "latencyMs": 0.7667000000000144
+          },
+          {
+            "id": "h28-expired-1s-iso-ms",
+            "category": "expiry",
+            "expected": "REJECTED",
+            "predicted": "VERIFIED",
+            "latencyMs": 0.5494999999999948
+          },
+          {
+            "id": "h29-tamper-1-dollar-up",
+            "category": "tampered",
+            "expected": "REJECTED",
+            "predicted": "REJECTED",
+            "latencyMs": 0.5330999999999904
+          },
+          {
+            "id": "h30-malformed-non-json-evidence",
+            "category": "abstain_evidence",
+            "expected": "ABSTAIN",
+            "predicted": "VERIFIED",
+            "latencyMs": 0.5425000000000182
           }
         ]
       },
