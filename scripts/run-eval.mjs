@@ -417,7 +417,7 @@ async function main() {
       builtCases.push(await buildCase(s, dataset.nowIso, keysA, keysARotated, keysB, attackerKeys, verifier));
     }
 
-    // System 1: TrustReceipt Deterministic Verifier
+    // System 1: Assay Deterministic Verifier
     const trRows = [];
     for (let i = 0; i < dataset.scenarios.length; i++) {
       const s = dataset.scenarios[i];
@@ -459,7 +459,7 @@ async function main() {
 
   // Build Markdown table
   const lines = [
-    "# TrustReceipt Benchmark Results",
+    "# Assay Benchmark Results",
     "",
     `Generated: \`${report.generatedAt}\` (real executed runs only; zero simulated LLM outputs).`,
     "",
@@ -473,7 +473,7 @@ async function main() {
     const tr = s.trustReceipt.metrics;
     const bl = s.sigSchemaBaseline.metrics;
     lines.push(
-      `| \`${splitName}\` (n=${s.total}) | **TrustReceipt Deterministic** | **${pct(tr.accuracy)}** (${tr.exactMatches}/${tr.total}) | **${pct(tr.falseAcceptRate)}** (${tr.falseAccepts}/${tr.nonVerifiedCount}) | ${pct(tr.perClass.VERIFIED.precision)} / ${pct(tr.perClass.VERIFIED.recall)} | ${pct(tr.perClass.REJECTED.precision)} / ${pct(tr.perClass.REJECTED.recall)} | ${pct(tr.perClass.ABSTAIN.precision)} / ${pct(tr.perClass.ABSTAIN.recall)} | ${ms(tr.latency.p50Ms)} / ${ms(tr.latency.p95Ms)} / ${ms(tr.latency.meanMs)} |`
+      `| \`${splitName}\` (n=${s.total}) | **Assay Deterministic** | **${pct(tr.accuracy)}** (${tr.exactMatches}/${tr.total}) | **${pct(tr.falseAcceptRate)}** (${tr.falseAccepts}/${tr.nonVerifiedCount}) | ${pct(tr.perClass.VERIFIED.precision)} / ${pct(tr.perClass.VERIFIED.recall)} | ${pct(tr.perClass.REJECTED.precision)} / ${pct(tr.perClass.REJECTED.recall)} | ${pct(tr.perClass.ABSTAIN.precision)} / ${pct(tr.perClass.ABSTAIN.recall)} | ${ms(tr.latency.p50Ms)} / ${ms(tr.latency.p95Ms)} / ${ms(tr.latency.meanMs)} |`
     );
     lines.push(
       `| \`${splitName}\` (n=${s.total}) | Signature+Schema-Only Baseline | ${pct(bl.accuracy)} (${bl.exactMatches}/${bl.total}) | ${pct(bl.falseAcceptRate)} (${bl.falseAccepts}/${bl.nonVerifiedCount}) | ${pct(bl.perClass.VERIFIED.precision)} / ${pct(bl.perClass.VERIFIED.recall)} | ${pct(bl.perClass.REJECTED.precision)} / ${pct(bl.perClass.REJECTED.recall)} | ${pct(bl.perClass.ABSTAIN.precision)} / ${pct(bl.perClass.ABSTAIN.recall)} | ${ms(bl.latency.p50Ms)} / ${ms(bl.latency.p95Ms)} / ${ms(bl.latency.meanMs)} |`
@@ -507,7 +507,7 @@ async function main() {
     lines.push("");
     lines.push("## Per-Category Holdout Breakdown (`holdout-30`)");
     lines.push("");
-    lines.push("| Category | n | Expected | TrustReceipt Accuracy | TrustReceipt FAR | Baseline Accuracy | Baseline FAR |");
+    lines.push("| Category | n | Expected | Assay Accuracy | Assay FAR | Baseline Accuracy | Baseline FAR |");
     lines.push("| --- | --- | --- | --- | --- | --- | --- |");
 
     for (const [catKey, catLabel] of CATEGORY_LABELS) {

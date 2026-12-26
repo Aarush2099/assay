@@ -1,20 +1,24 @@
-# TrustReceipt
+# Assay
+
+*Signatures prove integrity. Assay checks the claim.*
 
 [Buyer Comparison Desk](https://trustreceipt-buyer.pages.dev/) · [Vendor A](https://trustreceipt-vendor-a.pages.dev/) · [Vendor B](https://trustreceipt-vendor-b.pages.dev/)
 
-Cloudflare Pages direct uploads, planned through Jan 19, 2027. Click **Run Cross-Origin Verification**, switch B to `ungrounded-claim` and rerun. No key required.
+Cloudflare Pages direct uploads, planned through Jan 19, 2027. Click **Run Cross-Origin Assay**, switch B to `ungrounded-claim` and rerun. No key required.
 
 **A signature verifies integrity, not truth.** Eight deterministic check types cover schema, issuer origin, origin-pinned Ed25519 keys, signature and digest, expiry, consent, raw-byte evidence and constraints. Some repeat per document or constraint. Unsupported claims yield ABSTAIN. Acceptance requires a current VERIFIED receipt bound to the active constraints and explicit confirmation.
 
 [Frozen holdout-30](docs/BENCHMARK.md) | Accuracy | False accepts | Median / p95
 ---|---|---|---
-TrustReceipt | 30/30 | 0/24 | 0.95 / 2.51 ms
+Assay | 30/30 | 0/24 | 0.95 / 2.51 ms
 Signature + schema only | 10/30 | 20/24 | 0.57 / 0.80 ms
 
 [Live Stage 1](docs/DEPLOYMENT_VERIFICATION.md) **3/3 PASS** including S2 HTTPS. The December 24 [checker 2775370](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370/conformance) documents relaxed interpretations. Exact equivalence to the November 11 spec is unverified. P2 was INFO (skipped). P2 and LLM-only status here is `NOT_RUN_NO_API_KEY`.
 
 [MIT](LICENSE) project · [Apache-2.0 runtime](THIRD_PARTY_NOTICES.md) · [Screenshots](docs/screenshots/) · [Demo](docs/DEMO_SCRIPT.md)
 
+
+The original wire identifiers, manifest metadata and /.well-known/trustreceipt-keys.json remain unchanged for compatibility. Fonts are served locally under the SIL Open Font License in each app’s fonts directory.
 
 ## Architecture
 
@@ -42,7 +46,7 @@ Buyer Origin (:4100)
 1. **Origin-bound key pinning**: Quotes signed by an unpinned self-generated key are `REJECTED` (`issuer_key_pinned`).
 2. **Evidence URL scheme, SSRF & origin lock**: Non-`http:`/`https:` schemes, private/metadata IPs, and cross-origin hijacked evidence URLs (unless explicitly in `trustedCertifierOrigins`) are `REJECTED`.
 3. **Raw-byte evidence hashing + semantic proof check**: Evidence digests are hashed over raw UTF-8 bytes prior to `JSON.parse`. Even with a valid signature and valid digest, if the JSON document does not affirm the claimed dietary/accessibility tag, the verifier returns `ABSTAIN` (never `VERIFIED`).
-4. **Acceptance gating**: `website_accept_verified_offer` is marked `irreversible` and strictly refuses acceptance unless a stored `VERIFIED`, unexpired `TrustReceipt` exists for that `quoteId` AND explicit user confirmation succeeds.
+4. **Acceptance gating**: `website_accept_verified_offer` is marked `irreversible` and strictly refuses acceptance unless a stored `VERIFIED`, unexpired `Assay` exists for that `quoteId` AND explicit user confirmation succeeds.
 5. **Key hygiene**: User LLM API keys are never transmitted to vendor origins. Local signing private keys live exclusively in `.local-keys/` (gitignored) and are never shipped to browser assets.
 
 ## Commands
@@ -115,7 +119,7 @@ The evidence JSON files are byte-bound by signatures; preserve LF line endings w
 
 ## Benchmark
 
-See [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) for measured `dev-12` and frozen `holdout-30` evaluation results comparing TrustReceipt's deterministic verifier against the Signature+Schema-Only ablation baseline.
+See [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) for measured `dev-12` and frozen `holdout-30` evaluation results comparing Assay's deterministic verifier against the Signature+Schema-Only ablation baseline.
 
 ## Conformance Baseline
 
@@ -123,5 +127,5 @@ Stage 1 file and headless browser conformance checks are verified against siblin
 
 ## Licensing
 
-- TrustReceipt original source code (`packages/*`, `scripts/*`, `eval/*`, app harness HTML/JS/manifests): **MIT License** — see [`LICENSE`](./LICENSE).
+- Assay original source code (`packages/*`, `scripts/*`, `eval/*`, app harness HTML/JS/manifests): **MIT License** — see [`LICENSE`](./LICENSE).
 - Embedded Open Agentic Web reference browser runtime (`apps/*/runtime/`): **Apache License 2.0**, copyright Cognizant AI Lab (`cognizant-ai-labs/agentic-web`) — see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).

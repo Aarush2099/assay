@@ -1,72 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TrustReceipt — Buyer Organizer &amp; Comparison Desk (4100)</title>
-  <link rel="agent-manifest" href="agent-manifest.json" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assay · Cross-Origin Claim Verifier</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111315%22%20stroke-width%3D%221.5%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M3%2017V3H17M21%207v14H7M2%2022%2022%202%22%2F%3E%3Cpath%20stroke%3D%22%23146C43%22%20stroke-width%3D%222%22%20d%3D%22m12%2014%202%202%205-5%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="assay.css">
   <script type="module" src="site.js"></script>
 </head>
-<body style="font-family:system-ui,-apple-system,sans-serif;max-width:1160px;margin:0 auto;padding:20px;background:#f8fafc;color:#111827">
-  <header style="margin-bottom:20px">
-    <h1 style="margin:0 0 4px 0">TrustReceipt — Comparison Desk</h1>
-    <p style="margin:0;color:#4b5563;font-size:14px">
-      Pure deterministic Web Crypto verification across live cross-origin vendor peers (ports <code>4101</code> &amp; <code>4102</code>). A signature verifies integrity, not truth. User API keys are never sent to vendors.
-    </p>
-  </header>
-
-  <section aria-labelledby="desk-heading" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:20px">
-    <h2 id="desk-heading" style="margin:0 0 12px 0;font-size:16px">Organizer Constraints &amp; Test Fixture Mode</h2>
-    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
-      <label style="display:flex;flex-direction:column;font-size:13px;gap:4px">
-        Max Budget (USD)
-        <input id="constraint-budget" type="number" min="0" step="50" value="2500" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;width:130px" />
-      </label>
-      <label style="display:flex;flex-direction:column;font-size:13px;gap:4px">
-        Min Headcount
-        <input id="constraint-headcount" type="number" min="1" step="1" value="80" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;width:100px" />
-      </label>
-      <fieldset style="border:1px solid #e2e8f0;border-radius:6px;padding:6px 10px;margin:0;font-size:13px">
-        <legend style="font-size:12px;color:#4b5563">Required Evidence Claims</legend>
-        <label style="margin-right:10px"><input id="constraint-vegan" type="checkbox" checked /> vegan</label>
-        <label><input id="constraint-access" type="checkbox" checked /> wheelchair_accessible</label>
-      </fieldset>
-      <label style="display:flex;flex-direction:column;font-size:13px;gap:4px">
-        Vendor B Fault Mode
-        <select id="vendor-b-mode" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px">
-          <option value="tampered">tampered (price mutated post-sign)</option>
+<body>
+<nav><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.5" aria-hidden="true"><path d="M3 17V3H17M21 7v14H7M2 22 22 2"/><path stroke="#146C43" stroke-width="2" d="m12 14 2 2 5-5"/></svg><b>Assay</b><small>Cross-Origin Claim Verifier</small><span>3-Origin HTTPS</span></nav>
+<main>
+<div class="line"><h1>Organizer constraints</h1><p>Signatures prove integrity. Assay checks the claim.</p></div>
+<section aria-label="Organizer constraints" class="panel controls">
+  <label>Budget / USD<input id="constraint-budget" type="number" min="0" step="50" value="2500"></label>
+  <label>Headcount<input id="constraint-headcount" type="number" min="1" value="80"></label>
+  <fieldset><legend>Required tags</legend><div class="row">
+    <label><input id="constraint-vegan" type="checkbox" checked> Vegan</label>
+    <label><input id="constraint-access" type="checkbox" checked> Wheelchair access</label>
+  </div></fieldset>
+  <label>Vendor B fault mode<select id="vendor-b-mode"><option value="tampered">tampered</option>
           <option value="expired">expired</option>
-          <option value="ungrounded-claim">ungrounded-claim (valid sig, missing proof)</option>
-          <option value="wrong-issuer">wrong-issuer (spoofed origin)</option>
-          <option value="missing-consent">missing-consent (no offer:accept gate)</option>
-          <option value="unreachable-evidence">unreachable-evidence (404)</option>
-          <option value="valid">valid ($2,650 competing quote)</option>
-        </select>
-      </label>
-      <button id="run-verification" type="button" style="padding:8px 16px;border-radius:6px;border:none;background:#1d4ed8;color:#ffffff;font-weight:600;cursor:pointer">
-        Run Cross-Origin Verification
-      </button>
-    </div>
-    <p id="desk-status" role="status" style="margin:10px 0 0 0;font-size:13px;color:#334155"></p>
-  </section>
-
-  <section aria-labelledby="results-heading" style="margin-bottom:24px">
-    <h2 id="results-heading" style="margin:0 0 12px 0;font-size:16px">Side-by-Side TrustReceipts</h2>
-    <div id="comparison-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px"></div>
-  </section>
-
-  <section aria-labelledby="assistant-heading" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:16px">
-    <h2 id="assistant-heading" style="margin:0 0 6px 0;font-size:16px">Agent Assistant (Open Agentic Web Runtime)</h2>
-    <p id="assistant-status" role="status" style="margin:0 0 10px 0;font-size:13px;color:#4b5563">Connecting assistant…</p>
-    <div id="agent-app">
+          <option value="ungrounded-claim">ungrounded-claim</option>
+          <option value="wrong-issuer">wrong-issuer</option>
+          <option value="missing-consent">missing-consent</option>
+          <option value="unreachable-evidence">unreachable-evidence</option>
+          <option value="valid">valid</option>
+        </select></label>
+  <button class="primary" id="run-verification" type="button">Run Cross-Origin Assay</button>
+</section>
+<div class="line"><h2>Comparison desk</h2><p id="desk-status" role="status">Select a fault mode and run the assay. No API key required.</p></div>
+<section aria-label="Comparison desk" id="comparison-cards"></section>
+<section id="assistant" class="panel">
+  <h2>Agent assistant</h2>
+  <p id="assistant-status" role="status">Connecting assistant…</p>
+  <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div data-ns-slot="agents"></div>
       <details>
-        <summary>⚙ AI model settings</summary>
+        <summary>AI model settings</summary>
         <div data-ns-slot="settings"></div>
       </details>
       <div data-ns-slot="chat"></div>
     </div>
-  </section>
+</section>
+<section class="panel record" id="measurements">
+  <span class="label">Assay &nbsp; / &nbsp; Verification record &nbsp; · &nbsp; 26 Dec 2026</span>
+  <h2>Stage 1 &nbsp;·&nbsp; 3/3 HTTPS sites passed</h2>
+  <table><thead><tr><th>Origin</th><th>S2 HTTPS</th><th>Overall</th></tr></thead>
+  <tbody><tr><td>Buyer</td><td>PASS</td><td>PASS</td></tr><tr><td>Vendor A</td><td>PASS</td><td>PASS</td></tr><tr><td>Vendor B</td><td>PASS</td><td>PASS</td></tr></tbody></table>
+  <p>Official checker 2775370 · P2 skipped without a model key. <a href="https://github.com/Aarush2099/trustreceipt/blob/main/docs/DEPLOYMENT_VERIFICATION.md">Deployment record ↗</a></p>
+  <h2>Frozen holdout &nbsp;·&nbsp; 30 cases</h2>
+  <table><thead><tr><th>System</th><th>Accuracy</th><th>False accepts</th><th>Median</th><th>p95</th></tr></thead>
+  <tbody><tr><td>Assay</td><td>30/30</td><td>0/24</td><td>0.95 ms</td><td>2.51 ms</td></tr>
+  <tr><td>Signature + schema</td><td>10/30</td><td>20/24</td><td>0.57 ms</td><td>0.80 ms</td></tr></tbody></table>
+  <p>24 cases required rejection or abstention. LLM-only baseline unmeasured. <a href="https://github.com/Aarush2099/trustreceipt/blob/main/docs/BENCHMARK.md">Benchmark ↗</a></p>
+</section>
+</main>
 </body>
 </html>

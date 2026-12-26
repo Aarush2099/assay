@@ -1,26 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Vendor A Catering (4101)</title>
-  <link rel="agent-manifest" href="agent-manifest.json" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assay Peer · Vendor A Catering</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111315%22%20stroke-width%3D%221.5%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M3%2017V3H17M21%207v14H7M2%2022%2022%202%22%2F%3E%3Cpath%20stroke%3D%22%23146C43%22%20stroke-width%3D%222%22%20d%3D%22m12%2014%202%202%205-5%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="assay.css">
   <script type="module" src="site.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Vendor A Catering</h1>
-    <p>Authentic vendor peer returning valid, signed, grounded quotes (port 4101).</p>
-    <p id="assistant-status" role="status">Connecting assistant…</p>
-    <div id="agent-app">
+<nav><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.5" aria-hidden="true"><path d="M3 17V3H17M21 7v14H7M2 22 22 2"/><path stroke="#146C43" stroke-width="2" d="m12 14 2 2 5-5"/></svg><b>Assay</b><small>Catering peer</small><span>Vendor A / HTTPS</span></nav>
+<main>
+<section class="peer panel"><div class="label">Signed quote / 01</div><h1>Assay Peer · Vendor A Catering</h1><p>Authentic catering offer for 80 guests. Inspect the signed quote and the two supporting documents.</p><p><a href="quotes/authentic.json">Signed quote ↗</a> &nbsp; / &nbsp; <a href="evidence/menu-2026.json">Menu ↗</a> &nbsp; / &nbsp; <a href="evidence/venue-access.json">Venue access ↗</a></p></section>
+<section id="assistant" class="panel">
+  <h2>Agent assistant</h2>
+  <p id="assistant-status" role="status">Connecting assistant…</p>
+  <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div data-ns-slot="agents"></div>
       <details>
-        <summary>⚙ AI model settings</summary>
+        <summary>AI model settings</summary>
         <div data-ns-slot="settings"></div>
       </details>
       <div data-ns-slot="chat"></div>
     </div>
-  </main>
+</section>
+
+</main>
 </body>
 </html>

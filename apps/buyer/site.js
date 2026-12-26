@@ -45,18 +45,6 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function verdictStyle(verdict) {
-  if (verdict === "VERIFIED") return { bg: "#dcfce7", fg: "#166534", border: "#16a34a" };
-  if (verdict === "ABSTAIN") return { bg: "#fef3c7", fg: "#92400e", border: "#d97706" };
-  return { bg: "#fee2e2", fg: "#991b1b", border: "#dc2626" };
-}
-
-function checkColor(status) {
-  if (status === "PASS") return "#166534";
-  if (status === "UNVERIFIED" || status === "WARN") return "#92400e";
-  return "#991b1b";
-}
-
 function downloadJson(filename, payload) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -71,83 +59,51 @@ function downloadJson(filename, payload) {
 
 function renderCard(slotTitle, record) {
   const { quote, receipt, expectedOrigin, fixtureMode } = record;
-  const vs = verdictStyle(receipt.verdict);
-  const isVerified = receipt.verdict === "VERIFIED";
-  const price = quote?.offer?.totalPrice
-    ? `$${quote.offer.totalPrice.amount.toLocaleString()} ${quote.offer.totalPrice.currency}`
-    : "N/A";
-  const headcount = quote?.offer?.headcount ?? "N/A";
-  const cardId = `card-${slotTitle.replace(/[^a-z0-9]/gi, "-").toLowerCase()}`;
-
-  const rowsHtml = receipt.checks
-    .map((c) => {
-      const refHtml = c.evidenceRef
-        ? ` <a href="${escapeHtml(c.evidenceRef)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;word-break:break-all">[evidence]</a>`
-        : "";
-      return `
-        <tr>
-          <td style="padding:6px 8px;border-top:1px solid #e5e7eb;font-family:monospace;font-size:12px;vertical-align:top">${escapeHtml(c.id)}</td>
-          <td style="padding:6px 8px;border-top:1px solid #e5e7eb;font-weight:700;font-size:12px;color:${checkColor(c.status)};vertical-align:top">${escapeHtml(c.status)}</td>
-          <td style="padding:6px 8px;border-top:1px solid #e5e7eb;font-size:12px">${escapeHtml(c.reason)}${refHtml}</td>
-        </tr>`;
-    })
-    .join("");
-
-  return `
-    <article id="${cardId}" style="border:2px solid ${vs.border};border-radius:10px;padding:16px;background:#ffffff;display:flex;flex-direction:column;gap:12px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div>
-          <h3 style="margin:0;font-size:18px">${escapeHtml(slotTitle)}</h3>
-          <div style="font-size:12px;color:#4b5563">
-            Expected origin: <code>${escapeHtml(expectedOrigin)}</code> · Mode: <code>${escapeHtml(fixtureMode)}</code>
-          </div>
-          <div style="font-size:12px;color:#4b5563">
-            Claimed issuer: <code>${escapeHtml(quote?.issuer?.origin ?? "missing")}</code> · Quote ID: <code>${escapeHtml(quote?.quoteId ?? "unknown")}</code>
-          </div>
-        </div>
-        <span data-verdict="${escapeHtml(receipt.verdict)}" style="background:${vs.bg};color:${vs.fg};border:1px solid ${vs.border};padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px">${escapeHtml(receipt.verdict)}</span>
-      </div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px">
-        <span><strong>Price:</strong> ${escapeHtml(price)}</span>
-        <span><strong>Headcount:</strong> ${escapeHtml(headcount)}</span>
-        <span><strong>Expires:</strong> <code>${escapeHtml(quote?.expiresAt ?? "missing")}</code></span>
-      </div>
-      <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse">
-          <thead>
-            <tr style="text-align:left;font-size:11px;text-transform:uppercase;color:#6b7280">
-              <th style="padding:4px 8px">Check</th>
-              <th style="padding:4px 8px">Status</th>
-              <th style="padding:4px 8px">Deterministic Reason &amp; Evidence</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-      <div style="font-size:11px;color:#4b5563;word-break:break-all">
-        <strong>receiptDigestSha256:</strong> <code>${escapeHtml(receipt.receiptDigestSha256)}</code>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
-        <button type="button" class="btn-accept" data-quote-id="${escapeHtml(quote?.quoteId ?? "")}" ${isVerified ? "" : "disabled"}
-          style="padding:8px 14px;border-radius:6px;border:1px solid ${isVerified ? "#15803d" : "#d1d5db"};background:${isVerified ? "#16a34a" : "#e5e7eb"};color:${isVerified ? "#ffffff" : "#6b7280"};font-weight:600;cursor:${isVerified ? "pointer" : "not-allowed"}">
-          ${isVerified ? "Accept Verified Offer" : "Accept Offer (Blocked)"}
-        </button>
-        <button type="button" class="btn-export" data-slot="${escapeHtml(slotTitle)}"
-          style="padding:8px 14px;border-radius:6px;border:1px solid #374151;background:#ffffff;color:#111827;font-weight:600;cursor:pointer">
-          Export TrustReceipt JSON
-        </button>
-      </div>
-    </article>`;
+  const ok = receipt.verdict === "VERIFIED";
+  const e = escapeHtml;
+  const total = quote?.offer?.totalPrice;
+  const vendor = slotTitle.split(" (")[0];
+  const rows = receipt.checks.map(c => {
+    const link = /^https?:\/\//i.test(c.evidenceRef || "")
+      ? `<a href="${e(c.evidenceRef)}" target="_blank" rel="noopener noreferrer">Evidence ↗</a>` : "";
+    return `<div class="${e(c.status)}">
+      <details ${c.status === "FAIL" ? "open" : ""}><summary>${e(c.id)}</summary><p>${e(c.reason)}</p></details>
+      <span>${link}</span><b>${e(c.status)}</b></div>`;
+  }).join("");
+  const blocked = receipt.verdict === "ABSTAIN" ? "Evidence is incomplete" : "Verification failed";
+  const origin = /^https?:\/\//i.test(expectedOrigin) ? expectedOrigin : "#";
+  return `<article>
+    <div class="identity">
+      <div><h3>${e(vendor)} <span class="ref">/ ${e(fixtureMode)}</span></h3>
+        <a href="${e(origin)}" target="_blank" rel="noopener noreferrer">${e(expectedOrigin)} ↗</a></div>
+      <span class="stamp" data-verdict="${e(receipt.verdict)}">${e(receipt.verdict)}</span>
+    </div>
+    <div class="amounts">
+      <div><strong>${total ? "$" + e(total.amount.toLocaleString("en-US")) : "—"}</strong> ${e(total?.currency)}</div>
+      <div><small>Guests</small>${e(quote?.offer?.headcount)}</div>
+      <div><small>Expires / UTC</small>${e(quote?.expiresAt)}</div>
+    </div>
+    <div class="ledger">${rows}</div>
+    <details class="hash"><summary>SHA-256 · ${e(receipt.receiptDigestSha256)}</summary>
+      <p>Quote · ${e(quote?.quoteId)}<br>Issuer · ${e(quote?.issuer?.origin)}</p>
+      <pre>${e(JSON.stringify(receipt,null,2))}</pre>
+    </details>
+    <div class="actions">
+      <button type="button" class="btn-accept ${ok ? "primary" : ""}" data-quote-id="${e(quote?.quoteId)}" ${ok ? "" : "disabled"}>Accept Verified Offer</button>
+      <button type="button" class="btn-export" data-slot="${e(slotTitle)}">Export Assay Receipt (.json)</button>
+    </div>
+    <div class="block">${ok ? "Confirmation required. No payment is sent." : e(blocked) + ". Acceptance blocked."}</div>
+  </article>`;
 }
 
 function renderAll() {
   if (!cardsEl) return;
   if (latestBySlot.size === 0) {
-    cardsEl.innerHTML = `<p style="color:#4b5563">Click <strong>Run Cross-Origin Verification</strong> to fetch live quotes from Vendor A and Vendor B and verify them deterministically in your browser.</p>`;
+    cardsEl.innerHTML = `<div class="panel empty"><span class="label">01 / Authentic</span><h3>Vendor A</h3><p>Check a signed offer against the menu and venue access record.</p></div><div class="panel empty"><span class="label">02 / Test harness</span><h3>Vendor B</h3><p>Compare a second offer using the selected fixture. Open a check to inspect its reasoning.</p></div>`;
     return;
   }
   const html = [];
-  for (const [slotTitle, record] of latestBySlot.entries()) {
+  for (const [slotTitle, record] of [...latestBySlot.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     html.push(renderCard(slotTitle, record));
   }
   cardsEl.innerHTML = html.join("");
@@ -177,7 +133,7 @@ function renderAll() {
       const slot = btn.getAttribute("data-slot");
       const record = latestBySlot.get(slot);
       if (!record) return;
-      downloadJson(`trustreceipt-${record.quoteId}.json`, {
+      downloadJson(`assay-receipt-${record.quoteId}.json`, {
         schemaVersion: "1.0.0",
         exportedAt: new Date().toISOString(),
         expectedOrigin: record.expectedOrigin,
@@ -248,6 +204,16 @@ boot("#agent-app", {
   sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
 })
   .then(({ engine }) => {
+    // Keep the published manifest and protocol identity intact.
+    const root = document.getElementById("agent-app");
+    const labelRuntime = () => {
+      for (const el of root.querySelectorAll(".ns-title,.ns-aname,.ns-devtoggle")) {
+        if (el.textContent === "TrustReceipt Buyer Organizer") el.textContent = "Assay Buyer Organizer";
+        if (el.textContent === "⚙ Developer") el.textContent = "Developer";
+      }
+    };
+    labelRuntime();
+    new MutationObserver(labelRuntime).observe(root, { childList: true, subtree: true });
     if (statusEl) {
       statusEl.textContent = engine.byokKey
         ? "Assistant ready."
