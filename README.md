@@ -1,8 +1,20 @@
 # TrustReceipt
 
-**Open Agentic Web Challenge** — *A signature verifies integrity, not truth.*
+[Buyer Comparison Desk](https://trustreceipt-buyer.pages.dev/) · [Vendor A](https://trustreceipt-vendor-a.pages.dev/) · [Vendor B](https://trustreceipt-vendor-b.pages.dev/)
 
-TrustReceipt is a deterministic, zero-LLM verification layer for the Open Agentic Web. Event organizers (buyers) collect signed catering quotes from independent vendor agent origins, verify origin-bound Ed25519 keys, canonical digests, timestamps, consent gates, raw-byte evidence provenance, and semantic claim proof directly in the browser via Web Crypto API, and export portable `TrustReceipt` JSON artifacts.
+Cloudflare Pages direct uploads, planned through Jan 19, 2027. Click **Run Cross-Origin Verification**, switch B to `ungrounded-claim` and rerun. No key required.
+
+**A signature verifies integrity, not truth.** Eight deterministic check types cover schema, issuer origin, origin-pinned Ed25519 keys, signature and digest, expiry, consent, raw-byte evidence and constraints. Some repeat per document or constraint. Unsupported claims yield ABSTAIN. Acceptance requires a current VERIFIED receipt bound to the active constraints and explicit confirmation.
+
+[Frozen holdout-30](docs/BENCHMARK.md) | Accuracy | False accepts | Median / p95
+---|---|---|---
+TrustReceipt | 30/30 | 0/24 | 0.95 / 2.51 ms
+Signature + schema only | 10/30 | 20/24 | 0.57 / 0.80 ms
+
+[Live Stage 1](docs/DEPLOYMENT_VERIFICATION.md) **3/3 PASS** including S2 HTTPS. The December 24 [checker 2775370](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370/conformance) documents relaxed interpretations. Exact equivalence to the November 11 spec is unverified. P2 was INFO (skipped). P2 and LLM-only status here is `NOT_RUN_NO_API_KEY`.
+
+[MIT](LICENSE) project · [Apache-2.0 runtime](THIRD_PARTY_NOTICES.md) · [Screenshots](docs/screenshots/) · [Demo](docs/DEMO_SCRIPT.md)
+
 
 ## Architecture
 
@@ -107,7 +119,7 @@ See [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) for measured `dev-12` and frozen 
 
 ## Conformance Baseline
 
-Stage 1 file and headless browser conformance checks are verified against sibling repository `cognizant-ai-labs/agentic-web` at commit `2775370` (aligned with the November 11 Stage 1 spec criteria).
+Stage 1 file and headless browser conformance checks are verified against sibling repository `cognizant-ai-labs/agentic-web` at commit `2775370`.
 
 ## Licensing
 

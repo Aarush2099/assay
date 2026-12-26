@@ -1,2 +1,9 @@
 # TrustReceipt signatures bind the raw evidence bytes, including line endings.
 apps/vendor-*/evidence/*.json text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+_headers text eol=lf
