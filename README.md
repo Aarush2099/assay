@@ -35,6 +35,8 @@ Buyer Origin (:4100)
 
 ## Commands
 
+Install dependencies with `npm ci`. The published branch uses the live HTTPS origins. For a purely local reproduction, run `node scripts/configure-origins.mjs --reset-local` in a separate checkout before starting the cluster; do not push the localhost configuration over the deployed configuration.
+
 ```powershell
 # Run deterministic verifier unit tests
 npm test
@@ -57,7 +59,7 @@ npm run dev:cluster
 # Run end-to-end cross-origin HTTP verification across vendor-a + all 7 vendor-b modes
 npm run verify:e2e
 
-# Run the 36-scenario benchmark (dev-12 + frozen holdout-24) -> writes docs/BENCHMARK.md & eval/results/latest.json
+# Run the 42-scenario benchmark (dev-12 + frozen holdout-30) -> writes docs/BENCHMARK.md & eval/results/latest.json
 npm run eval
 
 # Run official Open Agentic Web Stage 1 conformance checker across all 3 origins
@@ -66,21 +68,28 @@ node scripts/run-conformance.mjs --local-site --chrome "C:\Program Files (x86)\M
 
 ## Multi-Origin Public HTTPS Deployment (`S2 site.https = PASS`)
 
+Public demo: [Buyer / Comparison Desk](https://trustreceipt-buyer.pages.dev/) | [Vendor A](https://trustreceipt-vendor-a.pages.dev/) | [Vendor B](https://trustreceipt-vendor-b.pages.dev/). The deterministic comparison desk needs no API key; live model chat uses a visitor-provided key.
+
 Each app (`apps/buyer`, `apps/vendor-a`, `apps/vendor-b`) includes `_headers` (Cloudflare Pages / Netlify) and `vercel.json` (Vercel) so all public agentic, key-pinning, quote, and evidence JSON files serve with `Access-Control-Allow-Origin: *`.
 
 ```powershell
 # 1. Configure all 3 public HTTPS origins and re-sign all quotes/keys
 node scripts/configure-origins.mjs `
-  --buyer https://trustreceipt-buyer.example `
-  --vendor-a https://trustreceipt-vendor-a.example `
-  --vendor-b https://trustreceipt-vendor-b.example
+  --buyer https://trustreceipt-buyer.pages.dev `
+  --vendor-a https://trustreceipt-vendor-a.pages.dev `
+  --vendor-b https://trustreceipt-vendor-b.pages.dev
 
-# 2. Deploy each folder (apps/buyer, apps/vendor-a, apps/vendor-b) to its own origin
+# 2. Create independent byte-preserving archives from a committed configuration.
+# Upload each ZIP to its corresponding Cloudflare Pages project (production).
+git -c core.autocrlf=false archive --format=zip -o buyer.zip HEAD:apps/buyer
+git -c core.autocrlf=false archive --format=zip -o vendor-a.zip HEAD:apps/vendor-a
+git -c core.autocrlf=false archive --format=zip -o vendor-b.zip HEAD:apps/vendor-b
+# Keep ZIPs outside the repo; do not upload .local-keys or node_modules.
 
 # 3. Verify all 3 live HTTPS origins against the official Stage 1 checker
-node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-buyer.example/
-node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-a.example/
-node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-b.example/
+node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-buyer.pages.dev/
+node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-a.pages.dev/
+node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-b.pages.dev/
 
 # Restore localhost defaults afterwards if needed
 node scripts/configure-origins.mjs --reset-local
@@ -88,9 +97,11 @@ node scripts/configure-origins.mjs --reset-local
 
 You can also override vendor origins at runtime in the buyer UI via `?vendorA=https://...&vendorB=https://...`.
 
+The evidence JSON files are byte-bound by signatures; preserve LF line endings when generating and packaging them. `apps/vendor-b/evidence/404.html` makes Cloudflare return HTTP 404 for absent evidence instead of its SPA fallback. This preserves the unreachable-evidence ABSTAIN case without changing verification.
+
 ## Benchmark
 
-See [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) for measured `dev-12` and frozen `holdout-24` evaluation results comparing TrustReceipt's deterministic verifier against the Signature+Schema-Only ablation baseline.
+See [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) for measured `dev-12` and frozen `holdout-30` evaluation results comparing TrustReceipt's deterministic verifier against the Signature+Schema-Only ablation baseline.
 
 ## Conformance Baseline
 
