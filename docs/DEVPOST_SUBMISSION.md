@@ -29,4 +29,4 @@ Test ambiguous menus and run the model comparison when credits are available.
 JavaScript, TypeScript, Web Crypto, Ed25519, Node.js, Vitest, Open Agentic Web, Cloudflare Pages
 
 ## Live links
-[Buyer](https://trustreceipt-buyer.pages.dev/) · [Vendor A](https://trustreceipt-vendor-a.pages.dev/) · [Vendor B](https://trustreceipt-vendor-b.pages.dev/) · [Source](https://github.com/Aarush2099/trustreceipt)
+[Buyer](https://assay-buyer.pages.dev/) · [Vendor A](https://assay-vendor-a.pages.dev/) · [Vendor B](https://assay-vendor-b.pages.dev/) · [Source](https://github.com/Aarush2099/assay)

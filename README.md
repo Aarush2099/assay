@@ -2,7 +2,7 @@
 
 *Signatures prove integrity. Assay checks the claim.*
 
-[Buyer Comparison Desk](https://trustreceipt-buyer.pages.dev/) · [Vendor A](https://trustreceipt-vendor-a.pages.dev/) · [Vendor B](https://trustreceipt-vendor-b.pages.dev/)
+[Buyer Comparison Desk](https://assay-buyer.pages.dev/) · [Vendor A](https://assay-vendor-a.pages.dev/) · [Vendor B](https://assay-vendor-b.pages.dev/)
 
 Cloudflare Pages direct uploads, planned through Jan 19, 2027. Click **Run Cross-Origin Assay**, switch B to `ungrounded-claim` and rerun. No key required.
 
@@ -86,16 +86,16 @@ node scripts/run-conformance.mjs --local-site --chrome "C:\Program Files (x86)\M
 
 See [public deployment verification](docs/DEPLOYMENT_VERIFICATION.md) for the measured conformance results and deployed asset provenance.
 
-Public demo: [Buyer / Comparison Desk](https://trustreceipt-buyer.pages.dev/) | [Vendor A](https://trustreceipt-vendor-a.pages.dev/) | [Vendor B](https://trustreceipt-vendor-b.pages.dev/). The deterministic comparison desk needs no API key; live model chat uses a visitor-provided key.
+Public demo: [Buyer / Comparison Desk](https://assay-buyer.pages.dev/) | [Vendor A](https://assay-vendor-a.pages.dev/) | [Vendor B](https://assay-vendor-b.pages.dev/). The deterministic comparison desk needs no API key; live model chat uses a visitor-provided key.
 
 Each app (`apps/buyer`, `apps/vendor-a`, `apps/vendor-b`) includes `_headers` (Cloudflare Pages / Netlify) and `vercel.json` (Vercel) so all public agentic, key-pinning, quote, and evidence JSON files serve with `Access-Control-Allow-Origin: *`.
 
 ```powershell
 # 1. Configure all 3 public HTTPS origins and re-sign all quotes/keys
 node scripts/configure-origins.mjs `
-  --buyer https://trustreceipt-buyer.pages.dev `
-  --vendor-a https://trustreceipt-vendor-a.pages.dev `
-  --vendor-b https://trustreceipt-vendor-b.pages.dev
+  --buyer https://assay-buyer.pages.dev `
+  --vendor-a https://assay-vendor-a.pages.dev `
+  --vendor-b https://assay-vendor-b.pages.dev
 
 # 2. Create independent byte-preserving archives from a committed configuration.
 # Upload each ZIP to its corresponding Cloudflare Pages project (production).
@@ -105,9 +105,9 @@ git -c core.autocrlf=false archive --format=zip -o vendor-b.zip HEAD:apps/vendor
 # Keep ZIPs outside the repo; do not upload .local-keys or node_modules.
 
 # 3. Verify all 3 live HTTPS origins against the official Stage 1 checker
-node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-buyer.pages.dev/
-node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-a.pages.dev/
-node C:\dev\agentic-web\conformance\check_site.mjs https://trustreceipt-vendor-b.pages.dev/
+node C:\dev\agentic-web\conformance\check_site.mjs https://assay-buyer.pages.dev/
+node C:\dev\agentic-web\conformance\check_site.mjs https://assay-vendor-a.pages.dev/
+node C:\dev\agentic-web\conformance\check_site.mjs https://assay-vendor-b.pages.dev/
 
 # Restore localhost defaults afterwards if needed
 node scripts/configure-origins.mjs --reset-local

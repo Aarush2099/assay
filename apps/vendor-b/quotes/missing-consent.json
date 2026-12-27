@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "quoteId": "vb-missing-consent-2026-001",
   "issuer": {
-    "origin": "https://trustreceipt-vendor-b.pages.dev",
+    "origin": "https://assay-vendor-b.pages.dev",
     "agentId": "vendor-b-catering",
     "publicKeyJwk": {
       "kty": "OKP",
@@ -22,7 +22,7 @@
       {
         "tag": "vegan",
         "supported": true,
-        "evidenceUrl": "https://trustreceipt-vendor-b.pages.dev/evidence/menu-2026.json#vegan",
+        "evidenceUrl": "https://assay-vendor-b.pages.dev/evidence/menu-2026.json#vegan",
         "evidenceDigestSha256": "nAXGOILGbI7JY1M7Btq_k1Hk9L6o2-JCcIY7paqA9uo"
       }
     ],
@@ -30,7 +30,7 @@
       {
         "tag": "wheelchair_accessible",
         "supported": true,
-        "evidenceUrl": "https://trustreceipt-vendor-b.pages.dev/evidence/venue-access.json",
+        "evidenceUrl": "https://assay-vendor-b.pages.dev/evidence/venue-access.json",
         "evidenceDigestSha256": "3QIotgCjuKulCaUnHzKyLW0IlU52dTfAviF_Tp3gTqs"
       }
     ]
@@ -46,8 +46,8 @@
   },
   "integrity": {
     "canonicalization": "JCS-RFC8785",
-    "payloadDigestSha256": "Pr1sVqGYyrOvUZjXLMAhDxReMuqqJNYeikGO3w5T4hU",
+    "payloadDigestSha256": "ulmuAQqNtGIShyrXDGrwABq_hcMUYBSrH7-rfoWLz8A",
     "signatureAlg": "Ed25519",
-    "signatureBase64Url": "WaE-pRtYeWSFzgf4-6vrpUUJ4C2ClqdJMBgaqUOv9dKvz4vuT82FSKRsTW53AUXn2NjpI4AyCqBWr0OK8JeTDA"
+    "signatureBase64Url": "F_iKO1SZ6MK8mRkbeM5AtTzYR9R6UZWGN7wIin7O7lzZRJzf6pwwc3SwFSu1m5kI0N29xK_n-xTgmuYbykoyBg"
   }
 }

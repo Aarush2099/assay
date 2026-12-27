@@ -1,7 +1,7 @@
 import { computeConstraintsHash, verifyQuote } from "./verifier-bundle.js";
 
-export let DEFAULT_VENDOR_A_ORIGIN = "https://trustreceipt-vendor-a.pages.dev";
-export let DEFAULT_VENDOR_B_ORIGIN = "https://trustreceipt-vendor-b.pages.dev";
+export let DEFAULT_VENDOR_A_ORIGIN = "https://assay-vendor-a.pages.dev";
+export let DEFAULT_VENDOR_B_ORIGIN = "https://assay-vendor-b.pages.dev";
 
 export const VENDOR_B_MODES = [
   "tampered",

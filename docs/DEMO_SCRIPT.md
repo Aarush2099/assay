@@ -1,6 +1,6 @@
 # Assay | 1:45 human narration
 
-Prepare three live tabs and the benchmark. Start on the completed tampered comparison. Keep the final cut at or below 1:58.
+Prepare [Buyer](https://assay-buyer.pages.dev/), [Vendor A](https://assay-vendor-a.pages.dev/) and [Vendor B](https://assay-vendor-b.pages.dev/) and the benchmark. Start on the completed tampered comparison. Keep the final cut at or below 1:58.
 
 ### 0:00–0:15 | Show constraints
 I need catering for eighty guests under twenty-five hundred dollars, with vegan options and wheelchair access. Before I commit, Assay checks what each vendor can prove.

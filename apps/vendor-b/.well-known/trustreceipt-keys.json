@@ -3,7 +3,7 @@
   "keys": [
     {
       "kid": "vendor-b-2026-1",
-      "origin": "https://trustreceipt-vendor-b.pages.dev",
+      "origin": "https://assay-vendor-b.pages.dev",
       "publicKeyJwk": {
         "kty": "OKP",
         "crv": "Ed25519",
