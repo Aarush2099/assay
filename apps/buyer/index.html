@@ -8,11 +8,10 @@
   <link rel="agent-manifest" href="agent-manifest.json">
   <link rel="stylesheet" href="assay.css">
   <script type="module" src="site.js"></script>
-</head>
+<link rel="stylesheet" href="bench.css"></head>
 <body>
-<nav><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.5" aria-hidden="true"><path d="M3 17V3H17M21 7v14H7M2 22 22 2"/><path stroke="#146C43" stroke-width="2" d="m12 14 2 2 5-5"/></svg><b>Assay</b><small>Cross-Origin Claim Verifier</small><span>3-Origin HTTPS</span></nav>
-<main>
-<div class="line"><h1>Organizer constraints</h1><p>Signatures prove integrity. Assay checks the claim.</p></div>
+<nav><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.5" aria-hidden="true"><path d="M3 17V3H17M21 7v14H7M2 22 22 2"/><path stroke="#146C43" stroke-width="2" d="m12 14 2 2 5-5"/></svg><b>Assay</b><button data-view="live" aria-pressed="true">01 / Live assay</button><button data-view="lab">02 / Tamper lab</button><button data-view="matrix">03 / Holdout-30</button><span id="protocol"></span><button id="drawer" aria-expanded="false">Agent runtime / Chat</button></nav>
+<main><div id="live">
 <section aria-label="Organizer constraints" class="panel controls">
   <label>Budget / USD<input id="constraint-budget" type="number" min="0" step="50" value="2500"></label>
   <label>Headcount<input id="constraint-headcount" type="number" min="1" value="80"></label>
@@ -30,8 +29,11 @@
         </select></label>
   <button class="primary" id="run-verification" type="button">Run Cross-Origin Assay</button>
 </section>
-<div class="line"><h2>Comparison desk</h2><p id="desk-status" role="status">Select a fault mode and run the assay. No API key required.</p></div>
+<div id="waterfall"></div><div class="line"><h2>Receipt ledger</h2><p id="desk-status" role="status">Select a fault mode and run the assay. No API key required.</p></div>
 <section aria-label="Comparison desk" id="comparison-cards"></section>
+</div>
+<div id="lab" hidden><div class="line"><h1>Tamper lab</h1><p>Vendor A / Local copy only · Acceptance disabled</p></div><div id="experiment">Loading signed public fixtures…</div></div>
+<div id="matrix" hidden><div class="line"><h1>Frozen holdout</h1><button id="execute" class="primary">Run all 30 frozen cases live</button></div><div id="results">Browser replay · Signature + schema baseline includes a budget ceiling.</div></div>
 <section id="assistant" class="panel">
   <h2>Agent assistant</h2>
   <p id="assistant-status" role="status">Connecting assistant…</p>
@@ -45,7 +47,7 @@
       <div data-ns-slot="chat"></div>
     </div>
 </section>
-<section class="panel record" id="measurements">
+<section hidden class="panel record" id="measurements">
   <span class="label">Assay &nbsp; / &nbsp; Verification record &nbsp; · &nbsp; 26 Dec 2026</span>
   <h2>Stage 1 &nbsp;·&nbsp; 3/3 HTTPS sites passed</h2>
   <table><thead><tr><th>Origin</th><th>S2 HTTPS</th><th>Overall</th></tr></thead>

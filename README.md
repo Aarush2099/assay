@@ -6,12 +6,14 @@
 
 Cloudflare Pages direct uploads, planned through Jan 19, 2027. Click **Run Cross-Origin Assay**, switch B to `ungrounded-claim` and rerun. No key required.
 
+The waterfall measures each public fetch in the browser. Open **Tamper lab** to edit a local copy of Vendor A’s quote or evidence. Compare the signed and recomputed hashes. A changed menu can fail while the quote signature remains valid. **Holdout-30** runs the same case builder, verifier and baseline as the CLI. Select a row to see where verification stopped. Browser timing varies by device.
+
 **A signature verifies integrity, not truth.** Eight deterministic check types cover schema, issuer origin, origin-pinned Ed25519 keys, signature and digest, expiry, consent, raw-byte evidence and constraints. Some repeat per document or constraint. Unsupported claims yield ABSTAIN. Acceptance requires a current VERIFIED receipt bound to the active constraints and explicit confirmation.
 
 [Frozen holdout-30](docs/BENCHMARK.md) | Accuracy | False accepts | Median / p95
 ---|---|---|---
 Assay | 30/30 | 0/24 | 0.95 / 2.51 ms
-Signature + schema only | 10/30 | 20/24 | 0.57 / 0.80 ms
+Signature + schema + budget | 10/30 | 20/24 | 0.57 / 0.80 ms
 
 [Live Stage 1](docs/DEPLOYMENT_VERIFICATION.md) **3/3 PASS** including S2 HTTPS. The December 24 [checker 2775370](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370/conformance) documents relaxed interpretations. Exact equivalence to the November 11 spec is unverified. P2 was INFO (skipped). P2 and LLM-only status here is `NOT_RUN_NO_API_KEY`.
 

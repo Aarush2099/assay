@@ -1,18 +1,19 @@
-# Assay | 1:45 human narration
+# Assay | Human narration · 1:45
 
-Prepare [Buyer](https://assay-buyer.pages.dev/), [Vendor A](https://assay-vendor-a.pages.dev/) and [Vendor B](https://assay-vendor-b.pages.dev/) and the benchmark. Start on the completed tampered comparison. Keep the final cut at or below 1:58.
+[Open the buyer](https://assay-buyer.pages.dev/)
 
-### 0:00–0:15 | Show constraints
-I need catering for eighty guests under twenty-five hundred dollars, with vegan options and wheelchair access. Before I commit, Assay checks what each vendor can prove.
+**0:00–0:25 · Run Live assay**
 
-### 0:15–0:45 | Point to B, visit both origins and rerun
-Vendor B offers eighteen hundred fifty dollars. Open the failed signature check. The price was altered. See the failed check and disabled Accept button. Each vendor runs on a separate HTTPS site. Watch the buyer fetch their quotes, check each signing key against its origin and verify the evidence bytes. A passes. B fails before I can accept it.
+I need catering for eighty guests, a vegan menu and wheelchair access. My budget is twenty-five hundred dollars. Watch the buyer fetch quotes, public keys and evidence from two independent vendors. The timer measures this run. The verifier never needs a model call.
 
-### 0:45–1:10 | Choose ungrounded-claim and run again
-Now B offers twenty-two hundred. Look at the signature row. It passes. The menu loads but never confirms the dietary claim. A signature verifies integrity, not truth. The buyer abstains and keeps acceptance blocked.
+**0:25–0:45 · Expand the ledger, then run ungrounded-claim**
 
-### 1:10–1:30 | Confirm A, export and open JSON
-A meets my requirements at twenty-four hundred. I still have to confirm. No money moves in this demo. The exported receipt has eight check categories across eleven rows. Here are the constraints and digest.
+The cheaper offer fails verification. I can’t accept it. Now the signature passes, but the menu gives me no proof. Assay abstains. Vendor A clears eleven rows across eight check categories. Even then, I have to confirm before accepting. I can export the receipt.
 
-### 1:30–1:45 | Show results and source
-All three HTTPS sites passed the December Stage One checker. On the holdout, signature and schema alone falsely accepted twenty of twenty-four unsafe offers. Assay accepted zero.
+**0:45–1:15 · Tamper lab**
+
+This is a local copy. Take one dollar off the price. Look at the changed canonical bytes and the new hash. The signature fails. Now corrupt one menu byte instead. The signature still passes, but the evidence digest fails. Neither edit reaches a vendor.
+
+**1:15–1:45 · Run Holdout-30, select the spoofed key**
+
+The baseline checks schema, signature and budget. It trusts this self-declared key. Assay checks the issuing origin. On thirty frozen cases, Assay got all thirty right and accepted none of the twenty-four unsafe cases. The baseline accepted twenty. The source and the three HTTPS checks are linked in the repository.

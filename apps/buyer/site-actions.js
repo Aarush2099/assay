@@ -44,10 +44,10 @@ export function normalizeConstraints(c) {
   };
 }
 
-export async function fetchIssuerKeys(origin) {
+export async function fetchIssuerKeys(origin, request = fetch) {
   const url = `${origin.replace(/\/$/, "")}/.well-known/trustreceipt-keys.json`;
   try {
-    const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+    const res = await request(url, { credentials: "omit", method: "GET", mode: "cors", cache: "no-store" });
     if (!res.ok) return { status: res.status, keys: [] };
     const data = await res.json();
     return { status: res.status, keys: Array.isArray(data?.keys) ? data.keys : [] };
@@ -56,9 +56,9 @@ export async function fetchIssuerKeys(origin) {
   }
 }
 
-export async function fetchEvidence(url) {
+export async function fetchEvidence(url, request = fetch) {
   try {
-    const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+    const res = await request(url, { credentials: "omit", method: "GET", mode: "cors", cache: "no-store" });
     if (!res.ok) return { ok: false, status: res.status };
     const buf = await res.arrayBuffer();
     const bytes = new Uint8Array(buf);
@@ -69,14 +69,14 @@ export async function fetchEvidence(url) {
   }
 }
 
-export async function fetchLiveVendorQuote(vendorOrigin, fixtureMode) {
+export async function fetchLiveVendorQuote(vendorOrigin, fixtureMode, request = fetch) {
   const cleanOrigin = vendorOrigin.replace(/\/$/, "");
   const isVendorB = cleanOrigin === DEFAULT_VENDOR_B_ORIGIN || Boolean(fixtureMode);
   const file = isVendorB
     ? `${VENDOR_B_MODES.includes(fixtureMode) ? fixtureMode : "tampered"}.json`
     : "authentic.json";
   const url = `${cleanOrigin}/quotes/${file}`;
-  const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+  const res = await request(url, { credentials: "omit", method: "GET", mode: "cors", cache: "no-store" });
   if (!res.ok) {
     throw new Error(`Failed to fetch quote (${res.status}) from ${url}`);
   }
@@ -93,12 +93,13 @@ export async function verifyVendorQuote({
   nowIso = new Date().toISOString(),
   trustedCertifierOrigins = [],
   allowLoopback = true,
+  request = fetch,
 } = {}) {
   const targetOrigin = (expectedOrigin || vendorOrigin).replace(/\/$/, "");
   let quote = providedQuote;
   let quoteUrl = null;
   if (!quote) {
-    const fetched = await fetchLiveVendorQuote(targetOrigin, fixtureMode);
+    const fetched = await fetchLiveVendorQuote(targetOrigin, fixtureMode, request);
     quote = fetched.quote;
     quoteUrl = fetched.quoteUrl;
   }
@@ -112,8 +113,8 @@ export async function verifyVendorQuote({
     expectedOrigin: targetOrigin,
     trustedCertifierOrigins,
     allowLoopback,
-    fetchIssuerKeys,
-    fetchEvidence,
+    fetchIssuerKeys: origin => fetchIssuerKeys(origin, request),
+    fetchEvidence: url => fetchEvidence(url, request),
   });
 
   const record = {
@@ -129,6 +130,7 @@ export async function verifyVendorQuote({
     verifiedAt: nowIso,
   };
 
+  if (request.events) Object.defineProperty(record, "trace", { value: request.events });
   if (quote?.quoteId) {
     verifiedReceipts.set(quote.quoteId, record);
   }

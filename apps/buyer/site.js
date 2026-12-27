@@ -7,6 +7,7 @@ import {
   verifyVendorQuote,
 } from "./site-actions.js";
 
+import {trace, fingerprint, inspect, setup} from "./bench.js";
 const qp = new URLSearchParams(location.search);
 const VENDOR_A_ORIGIN = (qp.get("vendorA") || DEFAULT_VENDOR_A_ORIGIN).replace(/\/$/, "");
 const VENDOR_B_ORIGIN = (qp.get("vendorB") || DEFAULT_VENDOR_B_ORIGIN).replace(/\/$/, "");
@@ -67,7 +68,7 @@ function renderCard(slotTitle, record) {
     const link = /^https?:\/\//i.test(c.evidenceRef || "")
       ? `<a href="${e(c.evidenceRef)}" target="_blank" rel="noopener noreferrer">Evidence ↗</a>` : "";
     return `<div class="${e(c.status)}">
-      <details ${c.status === "FAIL" ? "open" : ""}><summary>${e(c.id)}</summary><p>${e(c.reason)}</p></details>
+      <details ${c.status === "FAIL" ? "open" : ""}><summary>${e(c.id)}</summary><p>${e(c.reason)}</p>${inspect(record,c)}</details>
       <span>${link}</span><b>${e(c.status)}</b></div>`;
   }).join("");
   const blocked = receipt.verdict === "ABSTAIN" ? "Evidence is incomplete" : "Verification failed";
@@ -76,7 +77,7 @@ function renderCard(slotTitle, record) {
     <div class="identity">
       <div><h3>${e(vendor)} <span class="ref">/ ${e(fixtureMode)}</span></h3>
         <a href="${e(origin)}" target="_blank" rel="noopener noreferrer">${e(expectedOrigin)} ↗</a></div>
-      <span class="stamp" data-verdict="${e(receipt.verdict)}">${e(receipt.verdict)}</span>
+      ${fingerprint(receipt)}<span class="stamp" data-verdict="${e(receipt.verdict)}">${e(receipt.verdict)}</span>
     </div>
     <div class="amounts">
       <div><strong>${total ? "$" + e(total.amount.toLocaleString("en-US")) : "—"}</strong> ${e(total?.currency)}</div>
@@ -152,13 +153,14 @@ async function runCrossOriginVerification() {
   if (runBtn) runBtn.disabled = true;
   if (deskStatusEl) deskStatusEl.textContent = "Fetching live cross-origin quotes, pinned keys, and raw evidence bytes…";
   try {
+    const request = trace(VENDOR_A_ORIGIN);
     const [aRec, bRec] = await Promise.all([
-      verifyVendorQuote({
+      verifyVendorQuote({ request,
         vendorOrigin: VENDOR_A_ORIGIN,
         expectedOrigin: VENDOR_A_ORIGIN,
         buyerConstraints,
       }),
-      verifyVendorQuote({
+      verifyVendorQuote({ request,
         vendorOrigin: VENDOR_B_ORIGIN,
         expectedOrigin: VENDOR_B_ORIGIN,
         fixtureMode: vendorBMode,
@@ -196,6 +198,7 @@ if (runBtn) {
   runBtn.addEventListener("click", runCrossOriginVerification);
 }
 renderAll();
+setup(VENDOR_A_ORIGIN,readConstraints);
 
 // Boot the Open Agentic Web reference browser runtime (preserves Stage 1 conformance).
 const siteBase = new URL("./", import.meta.url).href;
