@@ -1,4 +1,10 @@
-# Public HTTPS deployment verification - 2026-12-27
+# Assay HTTPS verification
+
+## Wave 1
+
+Buyer build 567ecc77f577b2f657c7f4e66519186a4715a33f passed the keyless official checker on its Pages preview. The production upload used the same 60-file Git archive. Both vendors stayed unchanged. The three canonical origins passed Stage 1 including S2 after release. P2 was skipped. Live E2E passed. Browser replays at 1280×800 and 1440×900 matched both frozen verdict columns for all 30 cases. The baseline checks signature, basic schema and the budget ceiling.
+
+## Historical migration · 2026-12-27
 
 ## Live origins
 
