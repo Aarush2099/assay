@@ -6,6 +6,10 @@
 
 Cloudflare Pages direct uploads, planned through Jan 19, 2027. Click **Run Cross-Origin Assay**, switch B to `ungrounded-claim` and rerun. No key required.
 
+**Peer probe** reads the public manifest and Ed25519 key list over HTTPS directly from the browser. It shows declared networks, router and peer policies, measured fetch times and JWK thumbprints. It sends no API key and does not follow redirects. An unreadable CORS response leaves publication unknown. Discovery never adds a trusted issuer.
+
+Print a certificate from a receipt or a sandbox result. The page lists only the checks recorded before the verdict and identifies local edits. Open **Use verifier-bundle.js** in Peer probe for a six-line example. Keys 1–4 select modes and R starts a live run outside editable fields.
+
 The waterfall measures each public fetch in the browser. Open **Tamper lab** to edit a local copy of Vendor A’s quote or evidence. Compare the signed and recomputed hashes. A changed menu can fail while the quote signature remains valid. **Holdout-30** runs the same case builder, verifier and baseline as the CLI. Select a row to see where verification stopped. Browser timing varies by device.
 
 **A signature verifies integrity, not truth.** Eight deterministic check types cover schema, issuer origin, origin-pinned Ed25519 keys, signature and digest, expiry, consent, raw-byte evidence and constraints. Some repeat per document or constraint. Unsupported claims yield ABSTAIN. Acceptance requires a current VERIFIED receipt bound to the active constraints and explicit confirmation.

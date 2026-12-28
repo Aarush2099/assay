@@ -1,3 +1,4 @@
+import {mountProbe} from './peer.js';
 import { boot } from "./runtime/index.js";
 import {
   DEFAULT_VENDOR_A_ORIGIN,
@@ -7,7 +8,7 @@ import {
   verifyVendorQuote,
 } from "./site-actions.js";
 
-import {trace, fingerprint, inspect, setup} from "./bench.js";
+import {certificate, trace, fingerprint, inspect, setup} from "./bench.js";
 const qp = new URLSearchParams(location.search);
 const VENDOR_A_ORIGIN = (qp.get("vendorA") || DEFAULT_VENDOR_A_ORIGIN).replace(/\/$/, "");
 const VENDOR_B_ORIGIN = (qp.get("vendorB") || DEFAULT_VENDOR_B_ORIGIN).replace(/\/$/, "");
@@ -92,6 +93,7 @@ function renderCard(slotTitle, record) {
     <div class="actions">
       <button type="button" class="btn-accept ${ok ? "primary" : ""}" data-quote-id="${e(quote?.quoteId)}" ${ok ? "" : "disabled"}>Accept Verified Offer</button>
       <button type="button" class="btn-export" data-slot="${e(slotTitle)}">Export Assay Receipt (.json)</button>
+      <button class="printReceipt" data-slot="${e(slotTitle)}">Print / Save PDF Certificate</button>
     </div>
     <div class="block">${ok ? "Confirmation required. No payment is sent." : e(blocked) + ". Acceptance blocked."}</div>
   </article>`;
@@ -129,6 +131,13 @@ function renderAll() {
     });
   });
 
+  cardsEl.querySelectorAll(".printReceipt").forEach(btn => {
+    btn.onclick = () => {
+      const rec = latestBySlot.get(btn.dataset.slot)
+      const evidence = (rec.trace || []).filter(item => item.url.startsWith(rec.expectedOrigin + "/evidence/"))
+      certificate(rec.receipt, rec.expectedOrigin, rec.verifiedAt, evidence)
+    }
+  })
   cardsEl.querySelectorAll(".btn-export").forEach((btn) => {
     btn.addEventListener("click", () => {
       const slot = btn.getAttribute("data-slot");
@@ -199,6 +208,7 @@ if (runBtn) {
 }
 renderAll();
 setup(VENDOR_A_ORIGIN,readConstraints);
+mountProbe(VENDOR_A_ORIGIN,VENDOR_B_ORIGIN);
 
 // Boot the Open Agentic Web reference browser runtime (preserves Stage 1 conformance).
 const siteBase = new URL("./", import.meta.url).href;

@@ -8,6 +8,10 @@ A caterer can sign a promise to serve vegan food and link a menu that never ment
 ## What it does
 Click Run Cross-Origin Assay in the buyer desk. Compare the rejected $1,850 tampered offer with the verified $2,400 quote. Switch B to ungrounded-claim and rerun. The signature passes but the evidence falls short. The desk abstains, blocks acceptance and explains why. Export either decision as JSON.
 
+**Peer probe** reads the public manifest and Ed25519 key list over HTTPS directly from the browser. It shows declared networks, router and peer policies, measured fetch times and JWK thumbprints. It sends no API key and does not follow redirects. An unreadable CORS response leaves publication unknown. Discovery never adds a trusted issuer.
+
+Print a certificate from a receipt or a sandbox result. The page lists only the checks recorded before the verdict and identifies local edits. Open **Use verifier-bundle.js** in Peer probe for a six-line example. Keys 1–4 select modes and R starts a live run outside editable fields.
+
 The waterfall measures each public fetch in the browser. Open **Tamper lab** to edit a local copy of Vendor A’s quote or evidence. Compare the signed and recomputed hashes. A changed menu can fail while the quote signature remains valid. **Holdout-30** runs the same case builder, verifier and baseline as the CLI. Select a row to see where verification stopped. Browser timing varies by device.
 
 ## How we built it

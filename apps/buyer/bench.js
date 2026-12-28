@@ -84,7 +84,8 @@ async function lab(origin,constraints){
    const q=JSON.parse($('quote').value)
    const raw=sources.map((_,i)=>$('source'+i).value)
    const start=performance.now()
-   const r=await v.verifyQuote(q,constraints(),{expectedOrigin:origin,nowIso:expired?new Date(Date.parse(quote.expiresAt)+1000).toISOString():new Date().toISOString(),allowLoopback:true,
+   const clock=expired?new Date(Date.parse(quote.expiresAt)+1000).toISOString():new Date().toISOString()
+   const r=await v.verifyQuote(q,constraints(),{expectedOrigin:origin,nowIso:clock,allowLoopback:true,
     fetchIssuerKeys:async o=>o===origin?keys:{status:404,keys:[]},
     fetchEvidence:async u=>{const text=raw[urls.indexOf(u.split('#')[0])];return text===undefined?{status:404,ok:false}:{status:200,ok:true,text,bytes:encode(text)}}})
    const elapsed=performance.now()-start
@@ -94,17 +95,20 @@ async function lab(origin,constraints){
    const before=changed<0?signed:sources[changed].text,after=changed<0?current:raw[changed]
    const h=hex(v.base64UrlDecode(changed<0?quote.integrity.payloadDigestSha256:claims[changed].evidenceDigestSha256))
    const next=hex(await v.sha256(encode(after)))
+   const evidence=await Promise.all(raw.map(async (text,i)=>({name:i?"Venue":"Menu",digest:await hash(encode(text))})))
    if(id!==seq)return
-   $('reading').innerHTML=`<div class="line"><span class="stamp" data-verdict="${r.verdict}">${r.verdict}</span>Ed25519 · ${sig.signatureValid?'valid':'invalid'} / Gate locked · sandbox / ${elapsed.toFixed(2)} ms</div>
+   $('reading').innerHTML=`<div class="line"><span class="stamp" data-verdict="${r.verdict}">${r.verdict}</span>Ed25519 · ${sig.signatureValid?'valid':'invalid'} / Gate locked · sandbox / ${elapsed.toFixed(2)} ms<button class="printLab">Print / Save PDF Certificate</button></div>
    <h3>${changed<0?'Payload':'Evidence'} avalanche</h3><small>Original signed SHA-256 / recomputed</small>
    <pre>${h}\n${[...next].map((x,i)=>x===h[i]?x:'<mark>'+x+'</mark>').join('')}</pre>
    <small>JCS-RFC8785 · ${encode(current).length} bytes ${expired?' / clock +1 s past expiry':''}</small><pre class="stream">${difference(signed,current)}</pre>
    ${changed<0?'':'Raw evidence<pre>'+difference(before,after)+'</pre>'}
    <details><summary>UTF-8 hex / removed and inserted</summary><pre>${difference(hex(encode(after)),hex(encode(before)))}\n${difference(hex(encode(before)),hex(encode(after)))}</pre></details>
    <h3>Checks / ${r.checks.length}</h3>${rows(r)}`
+   $("reading").querySelector(".printLab").onclick=()=>certificate(r,origin,clock,evidence,true)
   }catch(e){if(id===seq)$('reading').textContent='Invalid input · Gate locked. '+e.message}
  }
  function reset(i){
+  $("reading").textContent="Checking edits…"
   const q=structuredClone(quote)
   expired=i===2
   if(i===0)q.offer.totalPrice.amount--
@@ -116,7 +120,7 @@ async function lab(origin,constraints){
   verify()
  }
  names.forEach((_,i)=>$('attack'+i).onclick=()=>reset(i))
- $('experiment').oninput=()=>{seq++;clearTimeout(timer);timer=setTimeout(verify,50)}
+ $('experiment').oninput=()=>{seq++;$("reading").textContent="Checking edits…";clearTimeout(timer);timer=setTimeout(verify,50)}
  reset(6)
 }
 async function benchmark(){
@@ -180,4 +184,17 @@ export function setup(origin,constraints){
   try{await benchmark()}catch(e){$('results').textContent=e.message}
   finally{$('execute').disabled=false}
  }
+}
+
+export function certificate(r,origin,time,evidence,sandbox=false){
+ const target=$('certificate')
+ target.innerHTML=`<div class="identity">${document.querySelector('nav svg').outerHTML}<h1>Assay Verification Certificate</h1>${fingerprint(r)}</div>
+ <div class="identity"><div>${esc(origin)}<br>${esc(time)} · ${sandbox?'Local sandbox / evaluation clock':'Live receipt'}</div><strong class="stamp" data-verdict="${esc(r.verdict)}">${esc(r.verdict)}</strong></div>
+ <h3>Check ledger / ${r.checks.length} recorded</h3>
+ ${r.checks.map(c=>`<div class="entry"><span>${esc(c.id)}</span><strong>${esc(c.status)}</strong></div>`).join('')}
+ <h3>Raw evidence / SHA-256</h3>
+ ${evidence.map(item=>`<p>${esc(item.name)} · ${esc(item.digest||'No body')}</p>`).join('')||'<p>No evidence response was recorded before verification stopped.</p>'}
+ <h3>Receipt / SHA-256</h3><p>${esc(r.receiptDigestSha256)}</p>
+ <small>${sandbox?'Simulated inputs only. ':''}This record does not authorize acceptance or payment.</small>`
+ window.print()
 }

@@ -51,3 +51,30 @@ button[aria-pressed=true]:hover:not(:disabled),button[aria-expanded=true]:hover:
 #list{max-height:calc(22px * 24)}
 @media(min-height:880px){#list{max-height:660px}}
 @media(max-width:900px){#list .audit{height:auto}}
+#assistant{background:var(--paper);border-color:#d6d0c4}
+#assistant :is(.ns-title,.ns-aname){font-family:Inter,sans-serif;color:var(--ink)}
+#agent-app [data-ns-slot]{background:white;border-bottom:1px solid #d6d0c4;padding:6px}
+#assistant :is(input,button,textarea){border-radius:2px;font-family:Inter,sans-serif}
+#assistant.open{border-left:1px solid #d6d0c4}
+#peerOrigin{flex:1;min-width:180px;border:1px solid var(--line);padding:9px;font:13px var(--mono)}
+#peerReport,#embed{padding:12px 18px;background:white;border-block:1px solid var(--line);font:12px/1.5 var(--mono)}
+#peerReport>div{display:grid;grid-template-columns:32% 1fr;padding:9px 0;border-bottom:var(--rule);white-space:pre-wrap;overflow-wrap:anywhere}
+#peerReport span{color:var(--muted)}
+#embed{background:var(--paper)}#embed button{float:right}
+#embed pre{background:white}
+#probe{min-height:calc(100vh - 48px)}
+.actions button,.printLab{font-size:12px;padding:0 7px}
+.printLab{height:28px}
+#certificate{display:none}
+@page{size:A4 portrait;margin:16mm}
+@media print{
+ body{background:white;print-color-adjust:exact}
+ body>*:not(#certificate){display:none!important}
+ #certificate{display:block;font:11pt/1.4 var(--mono);overflow-wrap:anywhere}
+ #certificate .identity{padding:14px 0;border-bottom:1px solid var(--ink)}
+ #certificate h1{font-size:28pt}
+ #certificate h3{margin:22px 0 8px;font-size:20pt}
+ #certificate .entry{display:flex;justify-content:space-between;border-bottom:var(--rule);padding:6px 0;font-size:10pt}
+ #certificate p{font-size:10pt}
+ #certificate svg:last-child{width:54px;height:54px;shape-rendering:crispEdges}
+}

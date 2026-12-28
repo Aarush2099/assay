@@ -1,19 +1,21 @@
-# Assay | Human narration · 1:45
+# Assay / 1:45
 
-[Open the buyer](https://assay-buyer.pages.dev/)
+**0:00–0:25 · Live assay**
 
-**0:00–0:25 · Run Live assay**
+I need vegan catering and wheelchair access for eighty guests. My budget is twenty-five hundred dollars. Watch the buyer fetch quotes, public keys and evidence from two independent vendors. The cheaper quote fails. I can’t accept it.
 
-I need catering for eighty guests, a vegan menu and wheelchair access. My budget is twenty-five hundred dollars. Watch the buyer fetch quotes, public keys and evidence from two independent vendors. The timer measures this run. The verifier never needs a model call.
+**0:25–0:45 · Ungrounded claim**
 
-**0:25–0:45 · Expand the ledger, then run ungrounded-claim**
+Now the signature passes, but the menu gives me no proof. Assay abstains. Vendor A clears eleven checks across eight categories. I can export that decision or print a certificate. Acceptance still requires confirmation.
 
-The cheaper offer fails verification. I can’t accept it. Now the signature passes, but the menu gives me no proof. Assay abstains. Vendor A clears eleven rows across eight check categories. Even then, I have to confirm before accepting. I can export the receipt.
+**0:45–1:05 · Tamper lab**
 
-**0:45–1:15 · Tamper lab**
+Take a dollar off this local copy. The hash changes and the signature fails. Corrupt the menu instead. The signature holds, but the evidence digest fails.
 
-This is a local copy. Take one dollar off the price. Look at the changed canonical bytes and the new hash. The signature fails. Now corrupt one menu byte instead. The signature still passes, but the evidence digest fails. Neither edit reaches a vendor.
+**1:05–1:25 · Holdout**
 
-**1:15–1:45 · Run Holdout-30, select the spoofed key**
+Run all thirty frozen cases. The signature, schema and budget baseline accepts twenty unsafe offers. Assay accepts none and classifies all thirty correctly.
 
-The baseline checks schema, signature and budget. It trusts this self-declared key. Assay checks the issuing origin. On thirty frozen cases, Assay got all thirty right and accepted none of the twenty-four unsafe cases. The baseline accepted twenty. The source and the three HTTPS checks are linked in the repository.
+**1:25–1:45 · Peer probe**
+
+Paste a public HTTPS origin. These are the networks and keys my browser can read. Publishing a key alone doesn’t establish trust. Here’s the verifier integration, ready to copy.

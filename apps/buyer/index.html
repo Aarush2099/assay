@@ -10,7 +10,7 @@
   <script type="module" src="site.js"></script>
 <link rel="stylesheet" href="bench.css"></head>
 <body>
-<nav><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.5" aria-hidden="true"><path d="M3 17V3H17M21 7v14H7M2 22 22 2"/><path stroke="#146C43" stroke-width="2" d="m12 14 2 2 5-5"/></svg><b>Assay</b><button data-view="live" aria-pressed="true">01 / Live assay</button><button data-view="lab">02 / Tamper lab</button><button data-view="matrix">03 / Holdout-30</button><span id="protocol"></span><button id="drawer" aria-expanded="false">Agent runtime / Chat</button></nav>
+<nav><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111315" stroke-width="1.5" aria-hidden="true"><path d="M3 17V3H17M21 7v14H7M2 22 22 2"/><path stroke="#146C43" stroke-width="2" d="m12 14 2 2 5-5"/></svg><b>Assay</b><button data-view="live" aria-pressed="true">01 / Live assay</button><button data-view="lab">02 / Tamper lab</button><button data-view="matrix">03 / Holdout-30</button><button data-view="probe">04 / Peer probe</button><span>R / Run</span><span id="protocol"></span><button id="drawer" aria-expanded="false">Agent runtime / Chat</button></nav>
 <main><div id="live">
 <section aria-label="Organizer constraints" class="panel controls">
   <label>Budget / USD<input id="constraint-budget" type="number" min="0" step="50" value="2500"></label>
@@ -34,6 +34,22 @@
 </div>
 <div id="lab" hidden><div class="line"><h1>Tamper lab</h1><p>Vendor A / Local copy only · Acceptance disabled</p></div><div id="experiment">Loading signed public fixtures…</div></div>
 <div id="matrix" hidden><div class="line"><h1>Frozen holdout</h1><button id="execute" class="primary">Run all 30 frozen cases live</button></div><div id="results">Browser replay · Signature + schema baseline includes a budget ceiling.</div></div>
+<div id="probe" hidden>
+ <div class="line"><h1>Peer origin probe</h1><p>Browser inspection only · Published keys do not establish trust.</p></div>
+ <form id="peerForm" class="tools">
+ <label for="peerOrigin">HTTPS ORIGIN</label><input id="peerOrigin" required autocomplete="off" spellcheck="false">
+ <button type="button" id="fillA">Vendor A</button><button type="button" id="fillB">Vendor B</button>
+ <button class="primary">Probe origin</button></form>
+ <div id="peerReport" role="status">Inspect public network declarations and Ed25519 key availability.</div>
+ <details id="embed"><summary>Use verifier-bundle.js</summary><button id="copyEmbed">Copy six lines</button>
+ <p>Serve the bundle and site-actions.js together. Supply the quote, constraints and independently trusted origin.</p>
+ <pre id="embedCode">import { verifyQuote } from './verifier-bundle.js'
+import { fetchIssuerKeys, fetchEvidence } from './site-actions.js'
+const context = { expectedOrigin, fetchIssuerKeys, fetchEvidence,
+  nowIso: new Date().toISOString(), allowLoopback: false }
+const receipt = await verifyQuote(quote, constraints, context)
+console.log(receipt.verdict, receipt.checks)</pre></details>
+</div>
 <section id="assistant" class="panel">
   <h2>Agent assistant</h2>
   <p id="assistant-status" role="status">Connecting assistant…</p>
@@ -60,5 +76,5 @@
   <p>24 cases required rejection or abstention. LLM-only baseline unmeasured. <a href="https://github.com/Aarush2099/assay/blob/main/docs/BENCHMARK.md">Benchmark ↗</a></p>
 </section>
 </main>
-</body>
+<div id="certificate"></div></body>
 </html>
